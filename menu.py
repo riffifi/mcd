@@ -2,13 +2,7 @@ from pathlib import Path
 from PIL import Image,ImageFont,ImageDraw
 import json,re,shutil
 r=Path('work/res');s=Path('latest-mcd-rus/res');o=Path('old-mcd-rus/res')
-rules={'Кидз Комбо':'Хэппи Мил','Биг Спешиал соус':'Соус Биг Тейсти','Биг Спешиал':'Биг Тейсти','Биг Хит':'Биг Мак','Чикен Хит':'Макчикен','Чикен Фреш Маффин':'Чикен Фреш МакМаффин','Фиш Бургером':'Филе-о-Фиш','Фиш Бургер':'Филе-о-Фиш','Айс Де Люкс':'Макфлурри','Гранд(?! Фри)':'Роял','Комбо':'МакКомбо','Маффин(?! апельсиновый| шоколадный| фисташковый)':'МакМаффин','Маффином':'МакМаффином','Тост':'МакТост','Тостов':'МакТостов','Утренний Ролл':'Биг Брекфаст Ролл','Наггетсы':'Чикен Макнаггетс','МакЗавтрак Макдоналдс':'МакЗавтрак','Бигфест':'МакФест','Бигфеста':'МакФеста','Стикермания':'Монополия в Макдоналдс','Стикермании':'Монополии в Макдоналдс','Вкусный':'Мак'}
-def rename(t):
- t=re.sub(r'Вкусный\s+календарь','МакКалендарь',t)
- for a,b in rules.items():
-  if a=='Вкусный':continue
-  t=re.sub(r'\b'+a+r'\b',b,t,flags=re.I)
- return t
+from menu_rules import rename
 for f in ['products','catalog','monopoly']:
  a=json.loads((s/f'raw/{f}.json').read_text());changes=[]
  def scan(obj):
@@ -16,7 +10,7 @@ for f in ['products','catalog','monopoly']:
    for x in obj:scan(x)
   elif isinstance(obj,dict):
    for k,x in obj.items():
-    if k in ['name','title','description','snippetDescription'] and isinstance(x,str) and 'http' not in x:
+    if k in ['name','title','description','snippetDescription','heading','info_name','info_description'] and isinstance(x,str) and 'http' not in x:
      z=rename(x)
      if z!=x:changes.append((k,x,z));obj[k]=z
     elif isinstance(x,(list,dict)):scan(x)

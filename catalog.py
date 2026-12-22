@@ -1,0 +1,39 @@
+from pathlib import Path
+import json,re
+from menu_rules import rules
+titles={'catalog_item_tab':None,'catalog_item_category_top':'tvNameTop',
+        'catalog_item_product':'tvTitle','product_item_header':'tvProductName',
+        'loyalty_product_item':'tvTitle','catalog_offer_card_item_product':'tvProductTitle'}
+
+if __name__=='__main__':
+    # Generate a single precompiled matcher with the same precedence as the bundled menu.
+    pairs=[(r'Вкусный календарь','МакКалендарь')]+[(k,v) for k,v in rules.items() if k!='Вкусный']
+    def literal(s):return json.dumps(s,ensure_ascii=False)
+    regex=r'(?iu)(?<![\p{L}\p{N}_])(?:'+'|'.join('('+k.replace(' ',r'[\s\p{Z}]+')+')' for k,v in pairs)+r')(?![\p{L}\p{N}_])'
+    src='package ru.local.mcd;\nimport java.util.regex.*;\npublic final class CatalogNames {\n'
+    src+=' private static final Pattern P=Pattern.compile('+literal(regex)+');\n'
+    src+=' private static final String[] VALUES={'+','.join(literal(v) for k,v in pairs)+'};\n'
+    src+='''
+ public static String display(String name) {
+    if(name==null || name.isEmpty() || name.contains("://")) return name;
+    Matcher m=P.matcher(Referral.reward(name));
+    StringBuffer result=new StringBuffer();
+    while(m.find()){
+        int i=1;
+        while(m.start(i)<0) i++;
+        m.appendReplacement(result,Matcher.quoteReplacement(VALUES[i-1]));
+    }
+    return m.appendTail(result).toString();
+ }
+}
+'''
+    Path('.ui/CatalogNames.java').write_text(src)
+    for layout,field in titles.items():
+        p=Path('work/res/layout/feature_ordering_'+layout+'.xml')
+        s=p.read_text()
+        if field is None:
+            s=s.replace('<TextView ','<ru.local.mcd.CatalogTitle ')
+        else:
+            s=re.sub(r'<TextView(?= [^>]*android:id="@id/'+field+'")','<ru.local.mcd.CatalogTitle',s)
+        assert s.count('<ru.local.mcd.CatalogTitle ')==1 and '</TextView>' not in s,layout
+        p.write_text(s)

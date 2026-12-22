@@ -41,7 +41,7 @@ Two dedicated referral image views now use local McDonald’s artwork as foregro
 - audit.txt compares the packaged resources, program files, fonts and bundled menu data with the supplied APKs.
 - install.log and phone-check.txt record launch status and the installed APK checksum.
 - inspection/final-vectors.jpg is an approximate contact sheet for inspecting paths. Android handles vector groups, clipping, tints and animations at runtime.
-- The observed rotating winter promotion includes the current operator’s URL in the artwork. Network-delivered pictures and names remain unresolved.
+- The observed rotating winter promotion includes the current operator’s URL in the artwork. Network pictures and titles outside the six supported layouts can retain the original branding.
 
 ## Home card, navigation and QR artwork
 
@@ -60,3 +60,9 @@ The home view places a short gold underline below the displayed name without sto
 The white app bar uses the global Golden Arches vector alone. The catalog uses dark icons on gold for the active mode. Dine-in and location details use the table, pickup, delivery, locker and night-window illustrations. The menu and loyalty buttons keep their original actions.
 
 The live image carousel and product photos come from the operator and may contain branding. The display changes in the referral preview apply to its text and share link only. Always verify the promotion terms with the provider.
+
+## Display names in 1.1.0
+
+The build generates a Java matcher from the bundled Russian naming rules. Six Android layouts apply it when binding plain string titles on category chips, section headers, catalog cards, product headings, reward cards and offer cards. Styled text, photos, order models and checkout are outside this feature. The same product can therefore appear under the operator’s original name during checkout. The campaign partner and legal fields retain the operator’s identity.
+
+The build runs tests against normalized titles from all three supplied Russian catalog data files and additional cases for Unicode spaces, repeated formatting, casing and URLs. The APK check verifies the six layouts and scans the three packaged JSON files for the old name outside partner and legal fields. These tests do not cover every server response.

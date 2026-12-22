@@ -29,7 +29,11 @@ with ZipFile(original) as old, ZipFile(out) as new:
  print('changed assets',sum(old.read(k)!=new.read(k) for k in old.namelist() if k.startswith('assets/') and k in new.namelist()))
 import json
 from collections import Counter
+from menu_rules import brand
+from catalog import titles
 def compare(x,y,field=None):
+ if isinstance(y,str) and brand.search(y):
+  assert field in {'legal','info_legal','partner_name'},field
  if type(x)!=type(y):raise ValueError(field)
  if isinstance(x,dict):
   assert x.keys()==y.keys()
@@ -38,16 +42,20 @@ def compare(x,y,field=None):
   assert len(x)==len(y)
   for u,v in zip(x,y):compare(u,v,field)
  elif x!=y:
-  assert field in {'name','title','description','snippetDescription'} and isinstance(x,str) and 'http' not in x
+  assert field in {'name','title','description','snippetDescription','heading','info_name','info_description'} and isinstance(x,str) and 'http' not in x
   assert not re.search('МакМак|Макдоналдс Макдоналдс',y)
   counts[field]+=1
 with ZipFile(original) as old,ZipFile(out) as new:
  counts=Counter()
+ for layout in titles:
+  raw=new.read('res/layout/feature_ordering_'+layout+'.xml')
+  assert 'ru.local.mcd.CatalogTitle'.encode('utf-16le') in raw or b'ru.local.mcd.CatalogTitle' in raw
+ assert b'Lru/local/mcd/CatalogNames;' in new.read('classes5.dex')
  for f in ['products','catalog','monopoly']:
   path=f'res/raw/{f}.json'
   compare(json.loads(old.read(path)),json.loads(new.read(path)))
  print('Only these bundled menu and promotion fields changed:',counts)
- assert counts['name']+counts['title']==1108
+ assert counts['name']+counts['title']==1110
  products=json.loads(new.read('res/raw/products.json'))
  def product_names(obj):
   if isinstance(obj,dict):
