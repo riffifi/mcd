@@ -5,6 +5,22 @@ titles={'catalog_item_tab':None,'catalog_item_category_top':'tvNameTop',
         'catalog_item_product':'tvTitle','product_item_header':'tvProductName',
         'loyalty_product_item':'tvTitle','catalog_offer_card_item_product':'tvProductTitle'}
 
+titles={'ordering_'+k:v for k,v in titles.items()}
+titles.update({
+    'start_item_catalog_category':None,
+    'start_item_story_preview':'tvTitle',
+    'ordering_catalog_item_offers':'tvTitle',
+    'ordering_catalog_awards_item_header':'tvTitle',
+    'offers_item_detail_product':'tvProductTitle',
+    'offers_item_detail_title':'tvTitle',
+    'offers_item_offer':'tvTitle',
+    'offers_item_section':'tvTitle',
+    'offers_item_section_chapter':'tvTitle',
+    'offers_item_section_header':'tvTitle',
+    'offers_item_threshold_offers':'tvTitle',
+    'offers_item_threshold_simple_header':'tvTitle',
+})
+
 if __name__=='__main__':
     # Generate a single precompiled matcher with the same precedence as the bundled menu.
     pairs=[(r'Вкусный календарь','МакКалендарь')]+[(k,v) for k,v in rules.items() if k!='Вкусный']
@@ -29,7 +45,7 @@ if __name__=='__main__':
 '''
     Path('.ui/CatalogNames.java').write_text(src)
     for layout,field in titles.items():
-        p=Path('work/res/layout/feature_ordering_'+layout+'.xml')
+        p=Path('work/res/layout/feature_'+layout+'.xml')
         s=p.read_text()
         if field is None:
             s=s.replace('<TextView ','<ru.local.mcd.CatalogTitle ')

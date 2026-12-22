@@ -47,8 +47,12 @@ def compare(x,y,field=None):
   counts[field]+=1
 with ZipFile(original) as old,ZipFile(out) as new:
  counts=Counter()
- for layout in titles:
-  raw=new.read('res/layout/feature_ordering_'+layout+'.xml')
+ for layout,field in titles.items():
+  path='res/layout/feature_'+layout+'.xml'
+  raw=new.read(path)
+  import xml.etree.ElementTree as ET
+  nodes=list(ET.fromstring(Path('work',path).read_text()).iter('ru.local.mcd.CatalogTitle'))
+  assert len(nodes)==1 and nodes[0].get('{http://schemas.android.com/apk/res/android}id')==('@id/'+field if field else None),layout
   assert 'ru.local.mcd.CatalogTitle'.encode('utf-16le') in raw or b'ru.local.mcd.CatalogTitle' in raw
  assert b'Lru/local/mcd/CatalogNames;' in new.read('classes5.dex')
  for f in ['products','catalog','monopoly']:

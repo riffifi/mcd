@@ -41,7 +41,7 @@ Two dedicated referral image views now use local McDonald’s artwork as foregro
 - audit.txt compares the packaged resources, program files, fonts and bundled menu data with the supplied APKs.
 - install.log and phone-check.txt record launch status and the installed APK checksum.
 - inspection/final-vectors.jpg is an approximate contact sheet for inspecting paths. Android handles vector groups, clipping, tints and animations at runtime.
-- The observed rotating winter promotion includes the current operator’s URL in the artwork. Network pictures and titles outside the six supported layouts can retain the original branding.
+- The observed rotating winter promotion includes the current operator’s URL in the artwork. Network pictures and titles outside supported layouts can retain the original branding.
 
 ## Home card, navigation and QR artwork
 
@@ -66,3 +66,7 @@ The live image carousel and product photos come from the operator and may contai
 The build generates a Java matcher from the bundled Russian naming rules. Six Android layouts apply it when binding plain string titles on category chips, section headers, catalog cards, product headings, reward cards and offer cards. Styled text, photos, order models and checkout are outside this feature. The same product can therefore appear under the operator’s original name during checkout. The campaign partner and legal fields retain the operator’s identity.
 
 The build runs tests against normalized titles from all three supplied Russian catalog data files and additional cases for Unicode spaces, repeated formatting, casing and URLs. The APK check verifies the six layouts and scans the three packaged JSON files for the old name outside partner and legal fields. These tests do not cover every server response.
+
+## Offer and story titles in 1.1.1
+
+Twelve additional layouts use the same title formatter, for 18 total. These include story previews, home categories, offer sections, promotion cards and product headings in offer details. The test corpus includes 4,813 cases. The installed build opened the offers tab and showed prices and validity dates. A live coffee promotion still displayed the operator’s cup graphics inside a photo. The carousel uses a single image without separate text fields for the offer. Replacing that image wholesale would also replace the advertised offer.

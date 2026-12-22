@@ -4,7 +4,7 @@ import android.content.Context;
 import android.util.AttributeSet;
 import android.widget.TextView;
 
-/** Limit title substitutions to the six browsing layouts. Preserve styled text. */
+/** Limit title substitutions to selected browsing layouts. Preserve styled text. */
 public final class CatalogTitle extends TextView {
     public CatalogTitle(Context context, AttributeSet attrs) {
         super(context, attrs);

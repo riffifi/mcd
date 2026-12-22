@@ -6,7 +6,7 @@ def cases(value):
         for item in value: cases(item)
     elif isinstance(value,dict):
         for k,v in value.items():
-            if k in ('name','title') and isinstance(v,str):
+            if k in ('name','title','heading','info_name') and isinstance(v,str):
                 s=' '.join(v.split())
                 print(s,rename(s) if '://' not in s else s,sep='\n')
             else: cases(v)
