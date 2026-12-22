@@ -82,3 +82,15 @@ The APK installed on the test phone matched SHA-256 `a435481fb1523aff2b8d970e0e0
 The compiled manifest comparison checks all entries in order. It ignores source line numbers, resolves the original scheme string to its literal value and handles two names for the same attribute ID in the Play splits declaration. The 43 permission declarations, 31 activities, 17 receivers, 15 services and 8 providers matched. This does not verify integrations that rely on the publisher certificate.
 
 Account sign-in, live QR generation, payment and order submission were outside the device checks. Replacing the merchant name, partner identities or registration links would misidentify the operator or lead users away from the promotion.
+
+## Clean rebuild comparison
+
+From a fresh checkout with the supplied inputs, run `bash prepare.sh`. Verify the downloaded release against its published SHA-256 before comparing it with the independently signed test build.
+
+```sh
+python3 tests/compare_builds.py McDonalds-RU.apk McDonalds-RU-15.2.0-test.apk
+```
+
+The v1.1.2 comparison using source commit 8b611d9 found 6,071 byte-identical entries. Two fonts differed only in modification timestamps and checksum adjustments. The comparison excludes the three local signing entries and ZIP metadata. It accepts differently encoded still WebP images only when their dimensions and decoded RGBA pixels agree. This is a payload comparison, not a signature check. As a negative control, comparing v1.1.2 with v1.0.0 flagged 24 changed entries.
+
+The packaged products and catalog had no matches for the Russian operator name pattern. In the campaign data, 7 occurrences in legal, 4 in info_legal and 2 in partner_name remain. This test does not evaluate images or future server content.
