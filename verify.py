@@ -47,7 +47,19 @@ with ZipFile(original) as old,ZipFile(out) as new:
   path=f'res/raw/{f}.json'
   compare(json.loads(old.read(path)),json.loads(new.read(path)))
  print('Only these bundled menu and promotion fields changed:',counts)
- assert counts['name']+counts['title']==1101
+ assert counts['name']+counts['title']==1108
+ products=json.loads(new.read('res/raw/products.json'))
+ def product_names(obj):
+  if isinstance(obj,dict):
+   if isinstance(obj.get('name'),str):yield obj['name']
+   for v in obj.values():yield from product_names(v)
+  elif isinstance(obj,list):
+   for v in obj:yield from product_names(v)
+ names=set(product_names(products))
+ for expected in ('МакТост с сыром','Биг Брекфаст Ролл','Большой Завтрак','Маффин фисташковый с малиной','МакМаффин с яйцом и сыром'):
+  assert expected in names,expected
+ assert not any(re.search(r'МакМаффин (фисташковый|апельсиновый|шоколадный)|Утренний Ролл',n) for n in names)
+ print('Breakfast and pastry names verified')
 from fontTools.ttLib import TTFont
 from io import BytesIO
 with ZipFile(out) as apk:
