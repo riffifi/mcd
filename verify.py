@@ -93,7 +93,7 @@ with ZipFile(out) as apk:
 # Check the packaged path data, since different vector sizes can hide reused artwork.
 import xml.etree.ElementTree as ET
 with ZipFile(out) as apk:
- for service, source in [('breakfast','illustrations_hashbrown_and_coffee_large'), ('cafe','ic_mccafe_color_filled_32')]:
+ for service, source in [('breakfast','illustrations_hashbrown_and_coffee_large'), ('cafe','ic_mccafe_color_filled_32'), ('birthdays','monotone_icons_birthday_cake')]:
   root=ET.parse(f'latest-mcd-global/res/drawable/{source}.xml')
   paths=[p.attrib['{http://schemas.android.com/apk/res/android}pathData'] for p in root.iter('path')]
   data=apk.read(f'res/drawable/feature_restaurants_filters_{service}.xml')
