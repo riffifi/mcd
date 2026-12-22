@@ -166,3 +166,6 @@ with ZipFile(out) as apk:
   assert b'Lru/local/mcd/PlatformFix;' in apk.read(dex)
  assert b'Landroid/location/LocationManager;' in apk.read('classes5.dex')
  print('Location adapter present in repository and UI bytecode')
+assert 'ru.local.mcd.ProductDescription' in compiled_layout('feature_ordering_product_item_description')
+with ZipFile(out) as apk:
+ assert b'Lru/local/mcd/ProductCopy;' in apk.read('classes5.dex')

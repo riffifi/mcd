@@ -57,3 +57,7 @@ if __name__=='__main__':
     text=p.read_text().replace('<ImageView android:id="@id/ivImage"', '<ru.local.mcd.CoffeeOffer android:id="@id/ivImage"')
     assert text.count('<ru.local.mcd.CoffeeOffer ')==1
     p.write_text(text)
+    p=Path('work/res/layout/feature_ordering_product_item_description.xml')
+    text=p.read_text().replace('<TextView android:id="@id/tvDescription"', '<ru.local.mcd.ProductDescription android:id="@id/tvDescription"')
+    assert text.count('<ru.local.mcd.ProductDescription ')==1
+    p.write_text(text)

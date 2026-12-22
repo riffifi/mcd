@@ -8,6 +8,8 @@ python3 catalog.py
 mkdir -p .ui/tests
 javac --release 8 -encoding UTF-8 -d .ui/tests .ui/CatalogNames.java src/ru/local/mcd/Referral.java tests/CatalogTest.java
 PYTHONPATH=. python3 tests/catalog_cases.py | java -cp .ui/tests CatalogTest
+javac --release 8 -encoding UTF-8 -d .ui/tests src/ru/local/mcd/ProductCopy.java tests/ProductCopyTest.java
+python3 tests/product_cases.py | java -cp .ui/tests ProductCopyTest
 javac --release 8 -encoding UTF-8 -cp "$android" -d .ui/classes src/ru/local/mcd/*.java .ui/CatalogNames.java
 "$sdk/build-tools/36.0.0/d8" --min-api 28 --lib "$android" --output .ui/dex .ui/classes/ru/local/mcd/*.class
 cp .ui/dex/classes.dex work/classes5.dex

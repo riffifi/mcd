@@ -103,7 +103,7 @@ final class DevMenu {
                 if(i==1) set(-1);
                 if(i==2) input(false);
                 if(i==3) dialogBuilder().setTitle("О сборке")
-                    .setMessage("Неофициальная сборка 1.2.1\nОснова 15.2.0 · Android "+Build.VERSION.RELEASE+
+                    .setMessage("Неофициальная сборка 1.2.2\nОснова 15.2.0 · Android "+Build.VERSION.RELEASE+
                         "\nПлотность экрана "+context.getResources().getDisplayMetrics().densityDpi+" dpi\n"+
                         (prefs.getInt("preview",-1)<0?"Демо выключено":"Демо включено"))
                     .setPositiveButton("Готово",null).show();
