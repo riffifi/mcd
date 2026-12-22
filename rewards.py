@@ -26,3 +26,5 @@ if 'ru.local.mcd.RewardNavigation' not in s:
     s,n=re.subn(r'(<androidx.appcompat.widget.Toolbar [^>]+)\s*/>',r'\1><ru.local.mcd.RewardNavigation android:layout_width="0dip" android:layout_height="0dip" android:importantForAccessibility="no" /></androidx.appcompat.widget.Toolbar>',s)
     assert n==1
     p.write_text(s)
+p=Path('work/res/values/strings.xml')
+p.write_text(p.read_text().replace('name="app_name">Макдоналдс<','name="app_name">Макдоналдс · Мод<'))

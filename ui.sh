@@ -34,6 +34,7 @@ for reg,field,method in [('p2','b','reward'),('p3','c','download')]:
   s=s.replace(old,'    invoke-static {'+reg+'}, Lru/local/mcd/Referral;->'+method+'(Ljava/lang/String;)Ljava/lang/String;\n    move-result-object '+reg+'\n'+old)
 p.write_text(s)
 PY
+python3 location_ui.py
 java -jar apktool.jar b .ui/referral -o .ui/referral-ui.apk
 unzip -p .ui/referral-ui.apk classes.dex >.ui/referral.dex
 test -s .ui/referral.dex

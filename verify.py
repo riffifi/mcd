@@ -160,3 +160,9 @@ assert 'ru.local.mcd.RewardNavigation' in compiled_layout('feature_offers_fragme
 with ZipFile(out) as apk:
  assert b'Lru/local/mcd/DevMenu;' in apk.read('classes5.dex')
 print('Developer menu, awards toolbar and eight hidden VPN banner hosts verified')
+
+with ZipFile(out) as apk:
+ for dex in ('classes3.dex','classes5.dex'):
+  assert b'Lru/local/mcd/PlatformFix;' in apk.read(dex)
+ assert b'Landroid/location/LocationManager;' in apk.read('classes5.dex')
+ print('Location adapter present in repository and UI bytecode')

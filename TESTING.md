@@ -100,3 +100,11 @@ The packaged products and catalog had no matches for the Russian operator name p
 The eight VPN reminder containers are hidden. Network behavior and device VPN settings are unchanged. The rewards strip uses charcoal text and a contrasting count badge. The awards toolbar applies a dark tint to its original navigation button.
 
 Long-press the arches on the home screen for the developer menu. The local demo shows the entered number on the signed-in home spending card and marks it as unspendable. Tap the demo card or long-press the arches again to restore the actual balance. Only the preview number is stored locally. The menu also tests display-name substitutions and displays build and screen information.
+
+## Location in 1.2.1
+
+The tested phone had Android location enabled and both coarse and fine permissions granted. The previous location repository used the Huawei fused client. Repeated failed location lookups were observed, but the SDK failure cause was not established.
+
+The adapter in PlatformFix uses the system location manager when permission is already available. It tries fused location, then network and GPS where available, and retains the original provider path when registration fails. It accepts fixes up to two minutes old and uses a 12-second timeout for single requests. It stops continuous registration when LiveData becomes inactive. The duplicate filter retains a timestamp per observer. The adapter does not log coordinates, persist locations or request additional permissions. The existing app still receives the resulting locations.
+
+The first development build repeatedly forwarded a cached fix during observer rebinding. It was stopped and replaced. On the release candidate the first five seconds produced eight deliveries. Entering the map brought the total to three continuous and seven single deliveries. After tapping the location control, two restaurant rows showed distance units and no location error was displayed. Geographic accuracy, a cold GPS fix outdoors and other device models remain unverified. The application label now explicitly identifies the mod.
