@@ -26,6 +26,7 @@ use('illustrations_table_with_number','feature_ordering_ic_order_card_table','fe
 use('illustrations_counter','feature_restaurants_pick_up_icon_counter','feature_ordering_ic_order_snippet_counter_bag')
 use('illustrations_walk_up','feature_restaurants_filters_express')
 use('illustrations_hashbrown_and_coffee_large','feature_restaurants_filters_breakfast')
+use('ic_mccafe_color_filled_32','feature_restaurants_filters_cafe')
 use('illustrations_car_drive_thru_head_on',*[p.stem for p in d.glob('feature_ordering*curbside_in_car*.xml')])
 use('illustrations_curbside_sign',*[p.stem for p in d.glob('feature_ordering*curbside_on_place*.xml')])
 use('illustrations_hands_with_phone','feature_ordering_ic_order_not_paid','feature_ordering_ic_order_snippet_not_paid')

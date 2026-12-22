@@ -89,3 +89,13 @@ with ZipFile(out) as apk:
   for c in ('264f35','264f36','163421','173222','2f6344','23512f','204e33'):
    assert struct.pack('<HBBI',8,0,28,int('ff'+c,16)) not in raw,(k,c)
  print('Legacy green check passed on the compiled color table, search bar and selected menu icons')
+
+# Check the packaged path data, since different vector sizes can hide reused artwork.
+import xml.etree.ElementTree as ET
+with ZipFile(out) as apk:
+ for service, source in [('breakfast','illustrations_hashbrown_and_coffee_large'), ('cafe','ic_mccafe_color_filled_32')]:
+  root=ET.parse(f'latest-mcd-global/res/drawable/{source}.xml')
+  paths=[p.attrib['{http://schemas.android.com/apk/res/android}pathData'] for p in root.iter('path')]
+  data=apk.read(f'res/drawable/feature_restaurants_filters_{service}.xml')
+  assert paths and all(p.encode() in data or p.encode('utf-16le') in data for p in paths),service
+  print(service, 'verified against', source)
