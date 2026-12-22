@@ -1,0 +1,91 @@
+from zipfile import ZipFile
+from pathlib import Path
+import re,subprocess
+aapt=str(Path.home()/'Android/Sdk/build-tools/36.0.0/aapt')
+original='latest-mcd-rus.apk'
+out='McDonalds-RU-15.2.0-test.apk'
+def ids(f):
+ data=subprocess.check_output([aapt,'dump','resources',f])
+ return set(re.findall(rb'spec resource (0x\w+) ([^ ]+): flags=',data))
+a,b=ids(original),ids(out)
+print('resource IDs',len(a),'missing or changed',len(a-b),'added',len(b-a),list(a-b)[:3])
+assert not a-b
+with ZipFile(original) as old, ZipFile(out) as new:
+ assert new.testzip() is None
+ keys=[k for k in old.namelist() if k.endswith(('.so','.dex'))]
+ assert [k for k in keys if old.read(k)!=new.read(k)]==['classes3.dex']
+ assert new.read('classes3.dex')==Path('.ui/referral.dex').read_bytes()
+ assert new.read('classes5.dex')==Path('.ui/dex/classes.dex').read_bytes()
+ assert b'Lru/local/mcd/Referral;' in new.read('classes3.dex')
+ assert b'Lru/local/mcd/Greeting;' in new.read('classes5.dex')
+ print("Confirmed referral UI and greeting code in final APK")
+ print('Identical DEX and native libraries',len(keys)-1)
+ for k in ['resources.arsc']+[k for k in keys if k.endswith('.dex')]:
+  data=new.read(k)
+  for codec in ['utf8','utf-16le']:
+   count=len(re.findall('вкусно[\\s–—-]+и\\s+точка',data.decode(codec,'ignore'),re.I))
+   if count:print(k,codec,'original brand literals',count)
+   if k=='resources.arsc':assert not count
+ print('changed assets',sum(old.read(k)!=new.read(k) for k in old.namelist() if k.startswith('assets/') and k in new.namelist()))
+import json
+from collections import Counter
+def compare(x,y,field=None):
+ if type(x)!=type(y):raise ValueError(field)
+ if isinstance(x,dict):
+  assert x.keys()==y.keys()
+  for k in x:compare(x[k],y[k],k)
+ elif isinstance(x,list):
+  assert len(x)==len(y)
+  for u,v in zip(x,y):compare(u,v,field)
+ elif x!=y:
+  assert field in {'name','title','description','snippetDescription'} and isinstance(x,str) and 'http' not in x
+  assert not re.search('МакМак|Макдоналдс Макдоналдс',y)
+  counts[field]+=1
+with ZipFile(original) as old,ZipFile(out) as new:
+ counts=Counter()
+ for f in ['products','catalog','monopoly']:
+  path=f'res/raw/{f}.json'
+  compare(json.loads(old.read(path)),json.loads(new.read(path)))
+ print('Only these bundled menu and promotion fields changed:',counts)
+ assert counts['name']+counts['title']==1101
+from fontTools.ttLib import TTFont
+from io import BytesIO
+with ZipFile(out) as apk:
+ for weight,slot in [('regular','book'),('bold','demi')]:
+  face=TTFont(BytesIO(apk.read('res/font/tasty_gothic_'+slot+'.otf')))
+  ref=TTFont('latest-mcd-global/res/font/speedeeapp_'+weight+'.ttf')
+  for key,g in ref.getBestCmap().items():
+   glyph=face.getBestCmap()[key]
+   assert face['hmtx'][glyph]==ref['hmtx'][g]
+   assert face['glyf'][glyph].getCoordinates(face['glyf'])[0]==ref['glyf'][g].getCoordinates(ref['glyf'])[0]
+  assert all(c in face.getBestCmap() for c in list(range(1040,1104))+[1025,1105,8381])
+  print(weight,'verified Speedee outlines and widths, Russian alphabet and ruble coverage')
+with ZipFile(out) as apk:
+ for name in ('referral_home_mc','referral_profile_mc'):
+  assert 'res/drawable-nodpi/'+name+'.png' in apk.namelist()
+ print('Both local referral banners packaged')
+from PIL import Image
+with ZipFile(out) as apk, ZipFile('old-mcd-rus.apk') as old:
+ for state in ('progress','success'):
+  tail=f'/feature_offers_qr_{state}.gif'
+  data=apk.read(next(n for n in apk.namelist() if n.endswith(tail)))
+  assert data==old.read(next(n for n in old.namelist() if n.endswith(tail)))
+  im=Image.open(BytesIO(data))
+  for i in range(im.n_frames):im.seek(i);im.load()
+  print(state,im.n_frames,'GIF frames, byte-identical to original McDonald’s animation')
+ assert 'res/drawable-nodpi/mc_bonus_card.png' in apk.namelist()
+with ZipFile(out) as apk:
+ launch=apk.read('assets/start_animation.json')
+ assert launch==Path('work/assets/start_animation.json').read_bytes()
+ animation=json.loads(launch)
+ layer=animation['layers'][0]
+ assert layer['ks']['s']['k']==[340,340,100] and len(animation['layers'])==54 and animation['op']==67 and all('masksProperties' not in l for l in animation['layers'])
+ print('Launch animation verified in package')
+# Confirm that the store's former UI greens are absent from packaged color values.
+import struct
+with ZipFile(out) as apk:
+ for k in ('resources.arsc', 'res/drawable/feature_ordering_search_bar_background.xml','res/drawable/feature_ordering_menu_items_burger_ic_selected.xml','res/drawable/feature_ordering_menu_items_loyalty_ic_selected.xml'):
+  raw=apk.read(k)
+  for c in ('264f35','264f36','163421','173222','2f6344','23512f','204e33'):
+   assert struct.pack('<HBBI',8,0,28,int('ff'+c,16)) not in raw,(k,c)
+ print('Legacy green check passed on the compiled color table, search bar and selected menu icons')

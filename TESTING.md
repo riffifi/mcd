@@ -1,0 +1,62 @@
+# Макдоналдс · Russian Android test build
+
+McDonalds-RU-15.2.0-test.apk is an unofficial visual modification of the supplied Russian 15.2.0 APK. It retains com.apegroup.mcdonaldsrussia and uses a local test certificate. Install on Android 9 or newer in a test environment without the original app. Android will reject an in-place update over the publisher-signed version. Removing the original may erase local data.
+
+The app still communicates with the current Russian operator. Its merchant identity, legal documents, network destinations, sign-in, order processing and payment code have been retained. Server content, browser pages and checkout can display the current operator’s branding. A different signing certificate can prevent some integrations from working. Avoid real orders, account credentials and payment details in this test build.
+
+## Rebuild and verify
+
+Run `bash build.sh` from this directory after preparing the local work tree, Java, Apktool and Android SDK Build Tools 36.0.0. Run `python3 verify.py` to compare the final APK with the original. Keep local.jks and local.pass private. Only the signed APK is needed for testing.
+
+## Runtime checks
+
+1. Check the launcher, cold start, first-run permissions, onboarding and the home screen.
+2. Inspect the catalog, promotions, cart, pickup options, delivery address selector and map markers. Stop before submitting an order.
+3. Inspect loyalty, help, profile, widget and notification artwork, including the dark theme.
+4. Check dynamic banners separately from built-in content. Record any remaining branding with a screenshot and navigation steps.
+
+## Menu and promotion wording
+
+The shipped product, catalog and campaign data use adapted Russian names, including Биг Мак, Биг Тейсти, МакКомбо, Хэппи Мил and МакФест. These are display adaptations. Product composition and suppliers remain those of the current operator. Network updates may overwrite the packaged content. The three *-changes.json files list the text substitutions. Official terms and merchant names remain unchanged where required for identification.
+
+The first phone launch showed an HMS Core dependency warning. No payment or referral was sent during testing.
+
+## Global color palette
+
+The final theme uses the supplied global app’s gold (#FFBC0D) for the primary accent and charcoal (#292929) for text. Red remains on the launcher, certain illustrations, promotional graphics and errors. The global and historical APKs supply artwork and reference copy. The current Russian APK supplies the underlying app.
+
+For regeneration from the decoded reference directories use `bash regenerate.sh`. Keep the original names and vn index files alongside the scripts. Python dependencies include Pillow, CairoSVG and fontTools. The image sheets under inspection are intermediate work files and may show earlier colors.
+
+## Typography
+
+Both bundled global Speedee App faces have 392 mapped characters and no Russian alphabet. The custom fonts retain Speedee for its supported characters. Missing characters come from the older Russian app’s Aktiv Grotesk and then the current Russian typeface for symbols such as ₽. The build keeps original resource filenames for compatibility. The font preview uses sample text and illustrative prices.
+
+## Images
+
+Two dedicated referral image views now use local McDonald’s artwork as foregrounds. This keeps the referral controls intact and replaces the banner artwork, including the amount and dates baked into the remote image. The local design avoids hardcoding a reward or expiration. See the live terms for current details. General offer photos and menu images remain server-controlled. Original cup branding was visible in a coffee offer on the phone.
+
+## Verification records
+
+- final-build.log records signature checks, version, launcher and SHA-256.
+- audit.txt compares the packaged resources, program files, fonts and bundled menu data with the supplied APKs.
+- install.log and phone-check.txt record launch status and the installed APK checksum.
+- inspection/final-vectors.jpg is an approximate contact sheet for inspecting paths. Android handles vector groups, clipping, tints and animations at runtime.
+- The observed rotating winter promotion includes the current operator’s URL in the artwork. Network-delivered pictures and names remain unresolved.
+
+## Home card, navigation and QR artwork
+
+The home loyalty card now uses a larger stacked wordmark. The five pairs of selected and unselected tab icons come from the global app. The loading and success GIFs are copied from the original Russian app and verified frame by frame. Only the artwork changed in this flow. No QR code is generated for testing. See inspection/navigation.png for an asset preview and inspection/gifs.png for the original comparison sheet.
+
+## Launch animation
+
+The Lottie composition uses 67 frames at 60 fps. Filled cubic shapes trace both arches through frame 52 without a clipping mask. The final size is 85% of the prior build's settled width. launch-preview.gif is a cropped preview of the artwork. Rendering the preview uses rlottie-python. The additional grayscale icon review is in inspection/extra-vectors.jpg and inspection/secondary.png.
+
+## Presentation code
+
+The home view places a short gold underline below the displayed name without storing it. The referral screen keeps its promo code and expiry, adapts the restaurant name and supplies an explicitly unofficial APK link. The original third DEX is reassembled with two calls in the referral screen state constructor. A separate DEX contains these UI helpers. The verification script compares the packaged files to the build outputs and checks all other original DEX files and native libraries byte for byte.
+
+## Visible controls
+
+The white app bar uses the global Golden Arches vector alone. The catalog uses dark icons on gold for the active mode. Dine-in and location details use the table, pickup, delivery, locker and night-window illustrations. The menu and loyalty buttons keep their original actions.
+
+The live image carousel and product photos come from the operator and may contain branding. The display changes in the referral preview apply to its text and share link only. Always verify the promotion terms with the provider.
