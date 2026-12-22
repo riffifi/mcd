@@ -130,3 +130,19 @@ with ZipFile(out) as apk:
  assert any('ru.local.mcd.CoffeeOffer'.encode(enc) in offer for enc in ('utf8','utf-16le'))
  assert ET.parse('work/res/values/public.xml').find("public[@name='common_ic_appbar_logo']").get('id')=='0x7f080125'
  print('Coffee offer image view and arches resource verified')
+
+def manifest_lines(apk_path):
+ data=subprocess.check_output([aapt,'dump','xmltree',apk_path,'AndroidManifest.xml']).decode()
+ lines=re.sub(r' \(line=\d+\)','',data).splitlines()
+ for i,line in enumerate(lines):
+  # The build tools can inline the default scheme string.
+  if line.endswith('android:scheme(0x01010027)=@0x7f140ce0'):
+   resources=subprocess.check_output([aapt,'dump','--values','resources',apk_path]).decode()
+   assert re.search(r'resource 0x7f140ce0 [^\n]*string/ym_app_scheme:[^\n]*\n\s*\(string8\) "mcdapp"',resources)
+   lines[i]=line.replace('@0x7f140ce0','"mcdapp" (Raw: "mcdapp")')
+  # Apktool labels this reference as resource. The attribute ID and value are identical.
+  if i and '"com.android.vending.splits"' in lines[i-1]:
+   lines[i]=line.replace('android:resource(0x01010025)','android:value(0x01010025)')
+ return lines
+assert manifest_lines(original)==manifest_lines(out)
+print('Manifest comparison passed, including permissions, activities, providers and intent filters')

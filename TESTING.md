@@ -74,3 +74,11 @@ Twelve additional layouts use the same title formatter, for 18 total. These incl
 ## Coffee offer artwork in 1.1.2
 
 The offer card checks a small local sample of its own image against two known coffee photos. For matching compositions it draws red sleeves and the supplied global app arches on the cups. The offer text, price badges, dates and click targets remain in place. The matcher does not access the screen or transmit anything. Different crops, new campaigns and other layouts may still show the original images. The sample check is approximate and an incorrect match is possible.
+
+## Installed v1.1.2 audit
+
+The APK installed on the test phone matched SHA-256 `a435481fb1523aff2b8d970e0e0adfc35bdf1c44d31611c7f790860ae9a66cc9`. Opening a restaurant's details on the map showed a hash brown and coffee for breakfast, a steaming cup for McCafé, a counter for counter pickup and a table for table service. The map opened without changing permissions or choosing a new ordering location. The start tab showed МакКалендарь. The live winter promotion included a registration URL and branding in its image.
+
+The compiled manifest comparison checks all entries in order. It ignores source line numbers, resolves the original scheme string to its literal value and handles two names for the same attribute ID in the Play splits declaration. The 43 permission declarations, 31 activities, 17 receivers, 15 services and 8 providers matched. This does not verify integrations that rely on the publisher certificate.
+
+Account sign-in, live QR generation, payment and order submission were outside the device checks. Replacing the merchant name, partner identities or registration links would misidentify the operator or lead users away from the promotion.
