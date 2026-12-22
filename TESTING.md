@@ -70,3 +70,7 @@ The build runs tests against normalized titles from all three supplied Russian c
 ## Offer and story titles in 1.1.1
 
 Twelve additional layouts use the same title formatter, for 18 total. These include story previews, home categories, offer sections, promotion cards and product headings in offer details. The test corpus includes 4,813 cases. The installed build opened the offers tab and showed prices and validity dates. A live coffee promotion still displayed the operator’s cup graphics inside a photo. The carousel uses a single image without separate text fields for the offer. Replacing that image wholesale would also replace the advertised offer.
+
+## Coffee offer artwork in 1.1.2
+
+The offer card checks a small local sample of its own image against two known coffee photos. For matching compositions it draws red sleeves and the supplied global app arches on the cups. The offer text, price badges, dates and click targets remain in place. The matcher does not access the screen or transmit anything. Different crops, new campaigns and other layouts may still show the original images. The sample check is approximate and an incorrect match is possible.

@@ -123,3 +123,10 @@ with ZipFile(out) as apk:
   data=apk.read(f'res/drawable/feature_restaurants_filters_{service}.xml')
   assert paths and all(p.encode() in data or p.encode('utf-16le') in data for p in paths),service
   print(service, 'verified against', source)
+
+with ZipFile(out) as apk:
+ assert b'Lru/local/mcd/CoffeeOffer;' in apk.read('classes5.dex')
+ offer=apk.read('res/layout/feature_offers_item_offer.xml')
+ assert any('ru.local.mcd.CoffeeOffer'.encode(enc) in offer for enc in ('utf8','utf-16le'))
+ assert ET.parse('work/res/values/public.xml').find("public[@name='common_ic_appbar_logo']").get('id')=='0x7f080125'
+ print('Coffee offer image view and arches resource verified')

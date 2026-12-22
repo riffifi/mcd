@@ -53,3 +53,7 @@ if __name__=='__main__':
             s=re.sub(r'<TextView(?= [^>]*android:id="@id/'+field+'")','<ru.local.mcd.CatalogTitle',s)
         assert s.count('<ru.local.mcd.CatalogTitle ')==1 and '</TextView>' not in s,layout
         p.write_text(s)
+    p=Path('work/res/layout/feature_offers_item_offer.xml')
+    text=p.read_text().replace('<ImageView android:id="@id/ivImage"', '<ru.local.mcd.CoffeeOffer android:id="@id/ivImage"')
+    assert text.count('<ru.local.mcd.CoffeeOffer ')==1
+    p.write_text(text)
