@@ -18,6 +18,7 @@ import java.util.regex.Pattern;
 /** Local to the home screen. No persisted user data or requests. */
 public final class Greeting extends View implements ViewTreeObserver.OnGlobalLayoutListener {
     private static final Pattern LINE = Pattern.compile("^(?:Доброе утро|Добрый день|Добрый вечер|Доброй ночи)(?:,\\s*(.+?))?[!！]?$");
+    private DevMenu devMenu;
     public Greeting(Context c, AttributeSet attrs) { super(c,attrs); }
     @Override protected void onAttachedToWindow() {
         super.onAttachedToWindow();
@@ -28,6 +29,8 @@ public final class Greeting extends View implements ViewTreeObserver.OnGlobalLay
         super.onDetachedFromWindow();
     }
     @Override public void onGlobalLayout() {
+        if(devMenu==null && getParent() instanceof View) devMenu=new DevMenu((View)getParent());
+        if(devMenu!=null) devMenu.attach();
         if (getParent() instanceof ViewGroup) inspect((ViewGroup)getParent());
     }
     private boolean inspect(View view) {

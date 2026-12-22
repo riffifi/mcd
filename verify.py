@@ -146,3 +146,17 @@ def manifest_lines(apk_path):
  return lines
 assert manifest_lines(original)==manifest_lines(out)
 print('Manifest comparison passed, including permissions, activities, providers and intent filters')
+
+def compiled_layout(name):
+ return subprocess.check_output([aapt,'dump','xmltree',out,'res/layout/'+name+'.xml']).decode()
+hosts=0
+for p in Path('work/res/layout').glob('*.xml'):
+ if 'VpnBannerFragment' not in p.read_text():continue
+ host=compiled_layout(p.stem).split('VpnBannerFragment"',1)[1].split('E: ')[0]
+ assert 'android:visibility(0x010100dc)=(type 0x10)0x2' in host or 'android:visibility(0x010100dc)=(type 0x11)0x2' in host,p
+ hosts+=1
+assert hosts==8
+assert 'ru.local.mcd.RewardNavigation' in compiled_layout('feature_offers_fragment_awards')
+with ZipFile(out) as apk:
+ assert b'Lru/local/mcd/DevMenu;' in apk.read('classes5.dex')
+print('Developer menu, awards toolbar and eight hidden VPN banner hosts verified')
