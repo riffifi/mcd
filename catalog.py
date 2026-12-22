@@ -61,3 +61,9 @@ if __name__=='__main__':
     text=p.read_text().replace('<TextView android:id="@id/tvDescription"', '<ru.local.mcd.ProductDescription android:id="@id/tvDescription"')
     assert text.count('<ru.local.mcd.ProductDescription ')==1
     p.write_text(text)
+    for layout,field in [('common_product_image','ivImage'),('feature_ordering_product_item_choice_card','ivSelectedProduct')]:
+        p=Path('work/res/layout/'+layout+'.xml')
+        original='<ImageView android:id="@id/'+field+'"'
+        text=p.read_text().replace(original,original.replace('ImageView','ru.local.mcd.CartonImage'))
+        assert text.count('<ru.local.mcd.CartonImage ')==1
+        p.write_text(text)

@@ -114,3 +114,9 @@ The first development build repeatedly forwarded a cached fix during observer re
 Plain text in the product detail description now uses the catalog display names. For two recognized bare addresses the description provides a link to the campaign or operator site. A confirmation dialog shows the full HTTPS destination before the browser opens. Existing styled text and the underlying JSON addresses are preserved.
 
 Tests covered 36 bundled description and snippet references plus four nonmatching URL cases. Only the detail description widget was changed. On the phone, the winter combo description displayed Биг Мак and Зимнее МакКомбо. Tapping the campaign link showed the original address. Cancel dismissed the dialog. The winter combo photos still show original packaging. Two prize-results references outside the product detail widget remain in the campaign data.
+
+## Fries cartons and seasoning names in 1.2.3
+
+The shared product image and the customization choice image now draw the arches on recognized fries cartons. The mask is clipped on several overlapping burger layouts. The overlays are illustrative. Actual packaging may differ. New packaging, different crops, other widgets and labels embedded in the photographs may still show the original design. The seasoning display names omit the old slogan in four catalog records.
+
+Run `bash tests/check_cartons.sh` with the JDK, Python and Pillow. The test fetches any missing public product photos from the catalog CDN and checks each SHA-256 before use. At four input sizes the Java matcher recognized 20 target photos and rejected 15 controls, for 140 passing checks. This tests identification rather than pixel-perfect placement. A winter combo visibly showed the arches on the phone during testing. The final installed APK hash was `b47462f625814cebdcfbf354ca4659fe87f1921ecb9b63ff37737587303ef133`.

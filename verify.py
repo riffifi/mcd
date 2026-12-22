@@ -59,7 +59,7 @@ with ZipFile(original) as old,ZipFile(out) as new:
   path=f'res/raw/{f}.json'
   compare(json.loads(old.read(path)),json.loads(new.read(path)))
  print('Only these bundled menu and promotion fields changed:',counts)
- assert counts['name']+counts['title']==1110
+ assert counts['name']+counts['title']==1114
  products=json.loads(new.read('res/raw/products.json'))
  def product_names(obj):
   if isinstance(obj,dict):
@@ -68,6 +68,7 @@ with ZipFile(original) as old,ZipFile(out) as new:
   elif isinstance(obj,list):
    for v in obj:yield from product_names(v)
  names=set(product_names(products))
+ assert not any(re.search("Приправа [—–-] и точка",n,re.I) for n in names)
  for expected in ('МакТост с сыром','Биг Брекфаст Ролл','Большой Завтрак','Маффин фисташковый с малиной','МакМаффин с яйцом и сыром'):
   assert expected in names,expected
  assert not any(re.search(r'МакМаффин (фисташковый|апельсиновый|шоколадный)|Утренний Ролл',n) for n in names)
@@ -169,3 +170,6 @@ with ZipFile(out) as apk:
 assert 'ru.local.mcd.ProductDescription' in compiled_layout('feature_ordering_product_item_description')
 with ZipFile(out) as apk:
  assert b'Lru/local/mcd/ProductCopy;' in apk.read('classes5.dex')
+for layout in ('common_product_image','feature_ordering_product_item_choice_card'):
+ assert 'ru.local.mcd.CartonImage' in compiled_layout(layout)
+print('Product image and combo choice artwork verified in packaged layouts')
