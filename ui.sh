@@ -46,3 +46,5 @@ javac -encoding UTF-8 -cp .ui/classes -d .ui/tests tests/ReferralTest.java
 java -cp .ui/classes:.ui/tests ReferralTest
 javac --release 8 -cp ".ui/classes:$android" -d .ui/tests tests/SearchTest.java
 java -cp ".ui/classes:.ui/tests:$android" SearchTest
+javac --release 8 -cp .ui/classes -d .ui/tests tests/TrialCartTest.java
+java -cp .ui/classes:.ui/tests ru.local.mcd.TrialCartTest

@@ -38,20 +38,22 @@ final class DevMenu {
             return;
         }
         FrameLayout card=root.findViewById(0x7f0b0164);
-        if(card==null) return;
+        if(card==null || root.findViewById(0x7f0b03fa)==null) return;
         if(demo==null || demo.getParent()!=card) {
             demo=new LinearLayout(context);
             demo.setOrientation(LinearLayout.VERTICAL);
             demo.setGravity(Gravity.CENTER_VERTICAL);
-            demo.setPadding(dp(12),dp(6),dp(8),dp(6));
-            GradientDrawable shape=new GradientDrawable();
-            shape.setColor(0xfffff3cf);
-            shape.setCornerRadius(dp(16));
-            demo.setBackground(shape);
-            label("ДЕМО  ·  БОНУСЫ",11);
-            amount=label("",28);
-            amount.setAutoSizeTextTypeUniformWithConfiguration(12,28,1,TypedValue.COMPLEX_UNIT_SP);
-            label("Нельзя потратить",11);
+            demo.setPadding(dp(14),dp(10),dp(12),dp(10));
+            demo.setBackgroundResource(0x7f08069d);
+            TextView marker=label("Демо · бонусы",13);
+            marker.setTypeface(context.getResources().getFont(0x7f090003));
+            amount=label("",32);
+            amount.setCompoundDrawablesWithIntrinsicBounds(0,0,0x7f080413,0);
+            amount.setCompoundDrawablePadding(dp(3));
+            amount.setLayoutParams(new LinearLayout.LayoutParams(-1,0,1));
+            amount.setGravity(Gravity.CENTER_VERTICAL);
+            amount.setAutoSizeTextTypeUniformWithConfiguration(12,32,1,TypedValue.COMPLEX_UNIT_SP);
+            label("Не списываются",11).setTypeface(context.getResources().getFont(0x7f090004));
             demo.setOnClickListener(v->open());
             card.addView(demo,new FrameLayout.LayoutParams(-1,-1));
         }
@@ -64,7 +66,7 @@ final class DevMenu {
         v.setText(text);
         v.setTextSize(sp);
         v.setTextColor(0xff292929);
-        v.setTypeface(Typeface.DEFAULT_BOLD);
+        v.setTypeface(context.getResources().getFont(0x7f090001));
         v.setSingleLine();
         demo.addView(v,new LinearLayout.LayoutParams(-1,-2));
         return v;
@@ -106,7 +108,7 @@ final class DevMenu {
                 if(i==1) set(-1);
                 if(i==2) input(false);
                 if(i==3) dialogBuilder().setTitle("О сборке")
-                    .setMessage("Неофициальная сборка 1.3.1\nОснова 15.2.0 · Android "+Build.VERSION.RELEASE+
+                    .setMessage("Неофициальная сборка 1.3.2\nОснова 15.2.0 · Android "+Build.VERSION.RELEASE+
                         "\nПлотность экрана "+context.getResources().getDisplayMetrics().densityDpi+" dpi\n"+
                         (prefs.getInt("preview",-1)<0?"Демо выключено":"Демо включено"))
                     .setPositiveButton("Готово",null).show();

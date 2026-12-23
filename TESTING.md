@@ -136,3 +136,7 @@ SearchTest covers original and displayed names, missing prices, the inclusive pr
 The signed APK installed on the phone matched SHA-256 `9816a972a56140a9e0db2819267c8022845e02dd253de44896974718ce5f23cc`. The developer option opened a modal, read-only view over the real restaurant grid. Both visible product prices showed 1 ₽ after scrolling. The bottom banner stayed visible. Closing it restored 376 ₽ and 189 ₽ on those same cards. The dialog handles swipes by scrolling the list directly and does not forward taps to the underlying ordering controls. No order or payment was attempted.
 
 SearchTest passed for aliases, inclusive price limits, missing prices and combining availability with combo filtering. The revised search controls and clear-icon alignment still need a visual check on the phone.
+
+## 1.3.2 test build
+
+The signed APK installed in the background matched SHA-256 `539da571794d443442b08ed64326ee1f8f1a0ed2b7609201c6ad792cce9a7feb`. TrialCartTest checked addition, combined quantities, removal, totals and empty state in a new session. TrialCart holds names and counts in memory. The demo window consumes touches directly and the cart panel has no checkout handler. It groups cards by displayed name and size. The cart controls and restyled bonus card have not been visually verified on the phone.

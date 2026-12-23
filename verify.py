@@ -211,3 +211,6 @@ assert 'OrderingMenuFragment' in tree('layout/feature_ordering_catalog_menu_frag
 with ZipFile(out) as apk:
  assert b'Lru/local/mcd/MenuPreview;' in apk.read('classes5.dex')
 print('Verified both menu price labels and preview dialog')
+with ZipFile(out) as apk:
+ assert b'Lru/local/mcd/TrialCart;' in apk.read('classes5.dex')
+print('Local cart present in verified UI dex')
