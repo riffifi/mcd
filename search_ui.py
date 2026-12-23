@@ -19,3 +19,12 @@ inject('fzc$g','    check-cast v8, Lrwd;', '''    iget-object v9, v8, Lrwd;->h:L
     if-eqz v9, :cond_6''')
 inject('fzc$g','    iget-object v11, v8, Lrwd;->c:Ljava/lang/String;', '''    invoke-static {v11}, Lru/local/mcd/SearchBar;->index(Ljava/lang/String;)Ljava/lang/String;
     move-result-object v11''')
+
+# Mirror the existing summed quantity, without modifying either LiveData result.
+for file in ['m07','or4']:
+ p=base/(file+'.smali')
+ s=p.read_text()
+ marker='    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;'
+ observer='    invoke-static {v0}, Lru/local/mcd/MenuPrice;->observeUnits(I)V'
+ assert s.count(marker)==1 and 'CartItem;->b()I' in s
+ if observer not in s:p.write_text(s.replace(marker,observer+'\n'+marker))

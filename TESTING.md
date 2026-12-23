@@ -146,3 +146,9 @@ The signed APK installed in the background matched SHA-256 `539da571794d443442b0
 The installed APK matched SHA-256 `7079f314bd49d778101c3dad5b5d602aa0413eed740d51b761716302c35f25d8` and MainActivity launched. The packaged layout audit checks both existing cart proceed controls and the checkout and retry buttons. It also confirms removal of the separate cart classes. The menu drawing override has no effect on product models or cart totals.
 
 `python3 tests/price_mode.py` runs the actual guard classes against inert Android test doubles. It checks touch and click handling, state updates, reattachment, opening another payment view while blocked, and restoration of disabled and enabled states. No live payment or server-side cart change was attempted. This is a client-side UI restriction in this build, not a server restriction or a change to existing orders.
+
+## 1.3.4 test build
+
+The installed APK matched SHA-256 `8dae1098e4f86ffffc5790e4017fe295cfc4acd8ff337581625341a70735cb7f`. The compiled resource audit covers the menu header, details, extras, recommendations, cart rows and summary fields. The two existing cart quantity observers copy their summed counts to the UI without changing their return values. PriceMode tests with inert Android doubles checked 1 ₽ units, a three-unit row, missing counts, counts of 1, 3, 12 and 2, restoration and the existing checkout blocks.
+
+The device installation ran in the background. The new totals have not been tested with a live cart. The sum uses top-level quantities. Options bundled inside a product are not extra units. A dash indicates no count yet. Fees, promotional images, historical orders, receipts and real transaction data are outside the preview. The drawing overrides do not change accessibility text or server filters.

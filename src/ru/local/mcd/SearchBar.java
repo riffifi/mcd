@@ -96,6 +96,7 @@ public final class SearchBar extends HorizontalScrollView {
     }
     private void render(){
         strip.removeAllViews();
+        if(PriceMode.active(getContext()))chip("Тестовые цены",true,()->Toast.makeText(getContext(),"1 ₽ за единицу · Оплата отключена",Toast.LENGTH_SHORT).show());
         int count=(available?1:0)+(combo?1:0);
         chip(ceiling==0?"Цена  ▾":"До "+ceiling+" ₽  ▾",ceiling!=0,this::price);
         chip(count==0?"Фильтры  ▾":"Фильтры · "+count,count>0,this::filters);

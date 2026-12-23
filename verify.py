@@ -215,3 +215,14 @@ with ZipFile(out) as apk:
  assert b'Lru/local/mcd/PriceMode$Proceed;' in dex and b'Lru/local/mcd/PriceMode$Payment;' in dex
  assert b'Lru/local/mcd/MenuPreview;' not in dex and b'Lru/local/mcd/TrialCart;' not in dex
 print('Original cart layouts, both proceed controls, payment and retry verified. No custom cart.')
+for layout,count in {'cart_fragment':4,'cart_item_product':2,'cart_item_product_test':1,
+ 'cart_item_total':2,'cart_item_totals':2,'ordering_product_fragment':1,
+ 'cart_recommended_item':1,'ordering_product_item_size_button':1,
+ 'ordering_product_item_addition':1,'ordering_product_item_choice_card':1,
+ 'cart_product_item_choice_card':1,'catalog_item_product_header':1,
+ 'catalog_item_product':1,'cart_catalog_item_product':2,'pick_product_item_product':1}.items():
+ assert tree('layout/feature_'+layout).count('E: ru.local.mcd.MenuPrice')==count,layout
+assert tree('layout/feature_ordering_catalog_fragment').count('E: ru.local.mcd.MenuMark')==2
+with ZipFile(out) as apk:
+ assert all(b'observeUnits' in apk.read(k) for k in ('classes3.dex','classes5.dex'))
+print('Verified menu header, unit price, product details, cart row and summed quantity bindings')
