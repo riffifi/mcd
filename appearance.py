@@ -38,3 +38,15 @@ for stem in ('ic_launcher_mcdapp','ic_launcher_round_mcdapp'):
  for bitmap in res.glob(f'mipmap-*/{stem}.png'):
   bitmap.with_suffix('.xml').write_bytes((res/f'mipmap-anydpi/{stem}.xml').read_bytes())
   bitmap.unlink()
+
+search=res/'layout/feature_ordering_search_fragment.xml'
+s=search.read_text()
+s=s.replace('android:paddingEnd="30.0dip"','android:paddingEnd="40dip"').replace('android:layout_height="36.0dip"','android:layout_height="44dip"')
+s=s.replace('android:layout_height="50.0dip"','android:layout_height="54dip"')
+s=s.replace('android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4.0dip"','android:layout_width="40dip" android:layout_height="44dip" android:scaleType="center" android:contentDescription="Очистить поиск" android:paddingStart="6dip"')
+s=s.replace('android:textColor="@color/white" android:id="@id/btnCancel"','android:textColor="@color/text_primary" android:id="@id/btnCancel"').replace('android:layout_marginHorizontal="10.0dip" android:paddingHorizontal="10.0dip"','android:layout_marginHorizontal="3dip" android:paddingHorizontal="6dip"')
+search.write_text(s)
+product=res/'layout/feature_ordering_catalog_item_product.xml'
+s=re.sub(r'<TextView (?=[^>]*android:id="@id/tvPrice(?:Small|Large)")','<ru.local.mcd.MenuPrice ',product.read_text())
+assert s.count('<ru.local.mcd.MenuPrice ')==2
+product.write_text(s)

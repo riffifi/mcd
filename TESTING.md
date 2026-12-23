@@ -130,3 +130,9 @@ The circular overlays in 1.2.3 looked like stickers. The revised Android view dr
 The launcher filter now lives on one of three aliases targeting the original main activity. Verification checks the alias attributes, default enablement and original filter, then compares the rest of the compiled manifests. The phone resolved LauncherClassic. The APK label was Макдоналдс, with #FFFFFF behind #FFBC0D arches. The signed APK installed on the test device matched SHA-256 `ece201befa1baea6c87f690873276733ffdff3ca85befb736aef13c2933b9c71`.
 
 SearchTest covers original and displayed names, missing prices, the inclusive price limit and combined availability and combo filters. The price demo reads the raw local catalog, with no checkout integration. The first candidate launched on the device. The final update installed in the background. The final calendar layout, theme contrast, result refresh, launcher switching and demo taps still need visual device checks. Server photos can still contain operator branding. No sign-in, orders, payment or changes to device permissions were tested.
+
+## 1.3.1 test build
+
+The signed APK installed on the phone matched SHA-256 `9816a972a56140a9e0db2819267c8022845e02dd253de44896974718ce5f23cc`. The developer option opened a modal, read-only view over the real restaurant grid. Both visible product prices showed 1 ₽ after scrolling. The bottom banner stayed visible. Closing it restored 376 ₽ and 189 ₽ on those same cards. The dialog handles swipes by scrolling the list directly and does not forward taps to the underlying ordering controls. No order or payment was attempted.
+
+SearchTest passed for aliases, inclusive price limits, missing prices and combining availability with combo filtering. The revised search controls and clear-icon alignment still need a visual check on the phone.

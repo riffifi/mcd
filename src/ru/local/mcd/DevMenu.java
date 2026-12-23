@@ -99,14 +99,14 @@ final class DevMenu {
     private void open() {
         dialogBuilder().setTitle("Меню разработчика")
             .setItems(new String[]{"Добавить бонусы · демо","Вернуть реальный баланс","Проверить название блюда","Информация о сборке","Все цены по 1 ₽ · демо","Значок приложения",PlayMenu.night(context)?"Включить светлую тему":"Включить тёмную тему"},(d,i)->{
-                if(i==4) PlayMenu.preview(dialogBuilder());
+                if(i==4) root.post(()->MenuPreview.open(root));
                 if(i==5) dialogBuilder().setTitle("Значок приложения").setItems(new String[]{"Классика · белый","Полночь · графит","Ваниль · кремовый"},(dialog,n)->PlayMenu.icon(context,n)).show();
                 if(i==6) PlayMenu.theme(context);
                 if(i==0) input(true);
                 if(i==1) set(-1);
                 if(i==2) input(false);
                 if(i==3) dialogBuilder().setTitle("О сборке")
-                    .setMessage("Неофициальная сборка 1.3.0\nОснова 15.2.0 · Android "+Build.VERSION.RELEASE+
+                    .setMessage("Неофициальная сборка 1.3.1\nОснова 15.2.0 · Android "+Build.VERSION.RELEASE+
                         "\nПлотность экрана "+context.getResources().getDisplayMetrics().densityDpi+" dpi\n"+
                         (prefs.getInt("preview",-1)<0?"Демо выключено":"Демо включено"))
                     .setPositiveButton("Готово",null).show();

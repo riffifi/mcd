@@ -206,3 +206,8 @@ with ZipFile(out) as apk:
  assert b'Lru/local/mcd/SearchBar;' in apk.read('classes3.dex')
  assert b'Lru/local/mcd/PlayMenu;' in apk.read('classes5.dex')
 print('Verified launcher name, white background, gold arches, calendar header, search and preview')
+assert tree('layout/feature_ordering_catalog_item_product').count('E: ru.local.mcd.MenuPrice')==2
+assert 'OrderingMenuFragment' in tree('layout/feature_ordering_catalog_menu_fragment')
+with ZipFile(out) as apk:
+ assert b'Lru/local/mcd/MenuPreview;' in apk.read('classes5.dex')
+print('Verified both menu price labels and preview dialog')
