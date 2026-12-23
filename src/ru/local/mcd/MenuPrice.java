@@ -32,7 +32,8 @@ public final class MenuPrice extends TextView {
     }
     private boolean isTotal(){
         int id=getId();
-        return id==0x7f0b0872||id==0x7f0b08e5||id==0x7f0b0983||id==0x7f0b09d3;
+        return id==0x7f0b0872||id==0x7f0b08e5||id==0x7f0b0983||id==0x7f0b09d3
+            ||id==0x7f0b09d2||id==0x7f0b09d4;
     }
     private int quantity(int id){
         ViewParent parent=getParent();
@@ -50,6 +51,7 @@ public final class MenuPrice extends TextView {
         if(isTotal())return units>0?units+" ₽":"—";
         switch(getId()){
             case 0x7f0b0871: case 0x7f0b08e4:return "Без оплаты";
+            case 0x7f0b09d5:return "Демо";
             case 0x7f0b09da: case 0x7f0b0984:return "Тестовая сумма";
             case 0x7f0b08f7:return "";
             case 0x7f0b081a:return quantity(0x7f0b085d)+" ₽";

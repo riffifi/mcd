@@ -53,8 +53,8 @@ product.write_text(s)
 
 # The original fragment, view IDs, child views, layout constraints and handlers stay in place.
 for layout,ids,widget,kind in [
- ('cart_fragment',['mopLayoutProceed','deliveryProceedLayout'],'LinearLayout','Proceed'),
  ('ordering_checkout_fragment',['btnProceed'],'Button','Payment'),
+ ('ordering_checkout_cart_total_fragment',['btnProceed'],'Button','Payment'),
  ('ordering_payment_retry_fragment',['btnPay'],'Button','Payment')]:
  path=res/f'layout/feature_{layout}.xml'
  s=path.read_text()
@@ -63,14 +63,12 @@ for layout,ids,widget,kind in [
   if re.search(r'<view class="'+re.escape(cls)+r'" [^>]*android:id="@id/'+field+'"',s):continue
   start=re.search(r'<'+widget+r' (?=[^>]*android:id="@id/'+field+'")',s)
   assert start,field
-  if widget=='LinearLayout':
-   end=s.index('</LinearLayout>',start.end())
-   assert '<LinearLayout' not in s[start.end():end]
-   s=s[:end]+'</view>'+s[end+len('</LinearLayout>'):]
   s=s[:start.start()]+f'<view class="{cls}" '+s[start.end():]
  path.write_text(s)
 
 for layout,fields in {
+ 'ordering_checkout_fragment':'tvTotalCount tvTotalLabel',
+ 'ordering_checkout_cart_total_fragment':'tvSubTotal tvTotal',
  'cart_fragment':'tvMopTotalPrice tvDeliveryTotalPrice tvMopTotalInfo tvDeliveryTotalInfo',
  'cart_item_total':'tvTotalAmount tvTotalTitle',
  'cart_item_totals':'tvSubTotal tvSubTotalName',

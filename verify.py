@@ -207,15 +207,20 @@ with ZipFile(out) as apk:
  assert b'Lru/local/mcd/PlayMenu;' in apk.read('classes5.dex')
 print('Verified launcher name, white background, gold arches, calendar header, search and preview')
 assert tree('layout/feature_ordering_catalog_item_product').count('E: ru.local.mcd.MenuPrice')==2
-for layout,kind,count in [('cart_fragment','Proceed',2),('ordering_checkout_fragment','Payment',1),('ordering_payment_retry_fragment','Payment',1)]:
+cart=tree('layout/feature_cart_fragment')
+for control in ('0x7f0b04ee','0x7f0b0236'):  # pickup and delivery
+ node=cart.split('android:id(0x010100d0)=@'+control)
+ assert len(node)==2 and node[0].rsplit('E: ',1)[-1].startswith('LinearLayout '),control
+for layout,kind,count in [('ordering_checkout_fragment','Payment',1),('ordering_checkout_cart_total_fragment','Payment',1),('ordering_payment_retry_fragment','Payment',1)]:
  xml=tree('layout/feature_'+layout)
  assert len([l for l in xml.splitlines() if 'ru.local.mcd.PriceMode$'+kind in l])==count
 with ZipFile(out) as apk:
  dex=apk.read('classes5.dex')
- assert b'Lru/local/mcd/PriceMode$Proceed;' in dex and b'Lru/local/mcd/PriceMode$Payment;' in dex
+ assert b'Lru/local/mcd/PriceMode$Proceed;' not in dex and b'Lru/local/mcd/PriceMode$Payment;' in dex
  assert b'Lru/local/mcd/MenuPreview;' not in dex and b'Lru/local/mcd/TrialCart;' not in dex
 print('Original cart layouts, both proceed controls, payment and retry verified. No custom cart.')
-for layout,count in {'cart_fragment':4,'cart_item_product':2,'cart_item_product_test':1,
+for layout,count in {'ordering_checkout_fragment':2,'ordering_checkout_cart_total_fragment':2,
+ 'cart_fragment':4,'cart_item_product':2,'cart_item_product_test':1,
  'cart_item_total':2,'cart_item_totals':2,'ordering_product_fragment':1,
  'cart_recommended_item':1,'ordering_product_item_size_button':1,
  'ordering_product_item_addition':1,'ordering_product_item_choice_card':1,

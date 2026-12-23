@@ -54,7 +54,7 @@ public class GuardTest {
  public static void main(String[] args){
   android.content.Context c=new android.content.Context();
   View home=new View(c);
-  View a=new PriceMode.Proceed(c,null),b=new PriceMode.Payment(c,null);
+  View a=new PriceMode.Payment(c,null),b=new PriceMode.Payment(c,null);
   a.attach();b.attach();
   if(!a.isEnabled()||!b.isEnabled())throw new AssertionError();
   PriceMode.toggle(home);
@@ -65,7 +65,7 @@ public class GuardTest {
   a.detach();a.attach();blocked(a);
   PriceMode.toggle(home);
   if(!a.isEnabled()||b.isEnabled()||!retry.isEnabled()||!a.performClick())throw new AssertionError();
-  System.out.println("Checkout guard passed activation, rebind, reattach, retry and restoration checks");
+  System.out.println("Payment guard passed activation, rebind, reattach, retry and restoration checks");
  }
 }'''
 }
@@ -126,7 +126,7 @@ sources['ru/local/mcd/GuardTest']=sources['ru/local/mcd/GuardTest'].replace('  a
   qty.text="3";row.qty=qty;price.parent=row;
   price.id=0x7f0b081a;price.onDraw(out);
   if(!"3 ₽".equals(out.text))throw new AssertionError();
-  for(int id:new int[]{0x7f0b0872,0x7f0b08e5,0x7f0b0983,0x7f0b09d3}){
+  for(int id:new int[]{0x7f0b0872,0x7f0b08e5,0x7f0b0983,0x7f0b09d2,0x7f0b09d4,0x7f0b09d3}){
    price.id=id;
    for(int n:new int[]{0,1,3,12,2}){
     MenuPrice.observeUnits(n);price.onDraw(out);
