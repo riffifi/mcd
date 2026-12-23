@@ -207,10 +207,11 @@ with ZipFile(out) as apk:
  assert b'Lru/local/mcd/PlayMenu;' in apk.read('classes5.dex')
 print('Verified launcher name, white background, gold arches, calendar header, search and preview')
 assert tree('layout/feature_ordering_catalog_item_product').count('E: ru.local.mcd.MenuPrice')==2
-assert 'OrderingMenuFragment' in tree('layout/feature_ordering_catalog_menu_fragment')
+for layout,kind,count in [('cart_fragment','Proceed',2),('ordering_checkout_fragment','Payment',1),('ordering_payment_retry_fragment','Payment',1)]:
+ xml=tree('layout/feature_'+layout)
+ assert len([l for l in xml.splitlines() if 'ru.local.mcd.PriceMode$'+kind in l])==count
 with ZipFile(out) as apk:
- assert b'Lru/local/mcd/MenuPreview;' in apk.read('classes5.dex')
-print('Verified both menu price labels and preview dialog')
-with ZipFile(out) as apk:
- assert b'Lru/local/mcd/TrialCart;' in apk.read('classes5.dex')
-print('Local cart present in verified UI dex')
+ dex=apk.read('classes5.dex')
+ assert b'Lru/local/mcd/PriceMode$Proceed;' in dex and b'Lru/local/mcd/PriceMode$Payment;' in dex
+ assert b'Lru/local/mcd/MenuPreview;' not in dex and b'Lru/local/mcd/TrialCart;' not in dex
+print('Original cart layouts, both proceed controls, payment and retry verified. No custom cart.')

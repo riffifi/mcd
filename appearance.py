@@ -50,3 +50,22 @@ product=res/'layout/feature_ordering_catalog_item_product.xml'
 s=re.sub(r'<TextView (?=[^>]*android:id="@id/tvPrice(?:Small|Large)")','<ru.local.mcd.MenuPrice ',product.read_text())
 assert s.count('<ru.local.mcd.MenuPrice ')==2
 product.write_text(s)
+
+# The original fragment, view IDs, child views, layout constraints and handlers stay in place.
+for layout,ids,widget,kind in [
+ ('cart_fragment',['mopLayoutProceed','deliveryProceedLayout'],'LinearLayout','Proceed'),
+ ('ordering_checkout_fragment',['btnProceed'],'Button','Payment'),
+ ('ordering_payment_retry_fragment',['btnPay'],'Button','Payment')]:
+ path=res/f'layout/feature_{layout}.xml'
+ s=path.read_text()
+ cls='ru.local.mcd.PriceMode$'+kind
+ for field in ids:
+  if re.search(r'<view class="'+re.escape(cls)+r'" [^>]*android:id="@id/'+field+'"',s):continue
+  start=re.search(r'<'+widget+r' (?=[^>]*android:id="@id/'+field+'")',s)
+  assert start,field
+  if widget=='LinearLayout':
+   end=s.index('</LinearLayout>',start.end())
+   assert '<LinearLayout' not in s[start.end():end]
+   s=s[:end]+'</view>'+s[end+len('</LinearLayout>'):]
+  s=s[:start.start()]+f'<view class="{cls}" '+s[start.end():]
+ path.write_text(s)

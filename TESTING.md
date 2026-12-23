@@ -140,3 +140,9 @@ SearchTest passed for aliases, inclusive price limits, missing prices and combin
 ## 1.3.2 test build
 
 The signed APK installed in the background matched SHA-256 `539da571794d443442b08ed64326ee1f8f1a0ed2b7609201c6ad792cce9a7feb`. TrialCartTest checked addition, combined quantities, removal, totals and empty state in a new session. TrialCart holds names and counts in memory. The demo window consumes touches directly and the cart panel has no checkout handler. It groups cards by displayed name and size. The cart controls and restyled bonus card have not been visually verified on the phone.
+
+## 1.3.3 test build
+
+The installed APK matched SHA-256 `7079f314bd49d778101c3dad5b5d602aa0413eed740d51b761716302c35f25d8` and MainActivity launched. The packaged layout audit checks both existing cart proceed controls and the checkout and retry buttons. It also confirms removal of the separate cart classes. The menu drawing override has no effect on product models or cart totals.
+
+`python3 tests/price_mode.py` runs the actual guard classes against inert Android test doubles. It checks touch and click handling, state updates, reattachment, opening another payment view while blocked, and restoration of disabled and enabled states. No live payment or server-side cart change was attempted. This is a client-side UI restriction in this build, not a server restriction or a change to existing orders.
