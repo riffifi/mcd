@@ -27,4 +27,4 @@ if 'ru.local.mcd.RewardNavigation' not in s:
     assert n==1
     p.write_text(s)
 p=Path('work/res/values/strings.xml')
-p.write_text(p.read_text().replace('name="app_name">Макдоналдс<','name="app_name">Макдоналдс · Мод<'))
+p.write_text(p.read_text().replace('name="app_name">Макдоналдс · Мод<','name="app_name">Макдоналдс<'))

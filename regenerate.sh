@@ -13,6 +13,7 @@ python3 polish.py
 python3 service-art.py
 python3 header.py
 python3 rewards.py
+python3 appearance.py
 bash ui.sh
 python3 launch.py
 python3 launch-check.py

@@ -145,7 +145,26 @@ def manifest_lines(apk_path):
   if i and '"com.android.vending.splits"' in lines[i-1]:
    lines[i]=line.replace('android:resource(0x01010025)','android:value(0x01010025)')
  return lines
-assert manifest_lines(original)==manifest_lines(out)
+before,after=manifest_lines(original),manifest_lines(out)
+main=next(i for i,l in enumerate(before) if 'activities.main.MainActivity"' in l)
+start=before.index("        E: intent-filter",main)
+intent=before[start:start+5]
+assert 'action.MAIN' in intent[2] and 'category.LAUNCHER' in intent[4]
+del before[start:start+5]
+for variant in ('Classic','Night','Cream'):
+ start=after.index('      E: activity-alias')
+ end=next(i for i in range(start+1,len(after)) if not after[i].startswith('        '))
+ alias=after[start+1:end]
+ assert alias[-5:]==intent and len(alias)==11,alias
+ attributes={l.strip().split('(')[0].split(':')[-1]:l.split('=',1)[1] for l in alias[:-5]}
+ assert set(attributes)=={'icon','roundIcon','name','targetActivity','enabled','exported'}
+ assert '".Launcher'+variant+'"' in attributes['name']
+ assert '"com.apegroup.mcdonaldsrussia.activities.main.MainActivity"' in attributes['targetActivity']
+ assert attributes['exported'].endswith('0xffffffff')
+ assert attributes['enabled'].endswith('0xffffffff' if variant=='Classic' else '0x0')
+ assert attributes['icon']==attributes['roundIcon'] and attributes['icon'].startswith('@0x7f11')
+ del after[start:end]
+assert before==after
 print('Manifest comparison passed, including permissions, activities, providers and intent filters')
 
 def compiled_layout(name):
@@ -173,3 +192,17 @@ with ZipFile(out) as apk:
 for layout in ('common_product_image','feature_ordering_product_item_choice_card'):
  assert 'ru.local.mcd.CartonImage' in compiled_layout(layout)
 print('Product image and combo choice artwork verified in packaged layouts')
+
+def tree(path):
+ return subprocess.check_output([aapt,'dump','xmltree',out,'res/'+path+'.xml']).decode()
+
+resources=subprocess.check_output([aapt,'dump','--values','resources',out]).decode()
+assert 'color/ic_launcher_background_mcdapp: t=0x1c d=0xffffffff' in resources
+assert 'android:fillColor(0x01010404)=(type 0x1c)0xffffbc0d' in tree('drawable/ic_launcher_foreground_ny_mcdapp')
+assert "application: label='Макдоналдс'" in subprocess.check_output([aapt,'dump','badging',out]).decode()
+assert 'E: ru.local.mcd.CalendarHeader' in tree('layout/item_advent_calendar_header')
+assert 'E: ru.local.mcd.SearchBar' in tree('layout/feature_ordering_search_fragment')
+with ZipFile(out) as apk:
+ assert b'Lru/local/mcd/SearchBar;' in apk.read('classes3.dex')
+ assert b'Lru/local/mcd/PlayMenu;' in apk.read('classes5.dex')
+print('Verified launcher name, white background, gold arches, calendar header, search and preview')

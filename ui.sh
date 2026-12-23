@@ -37,9 +37,12 @@ for reg,field,method in [('p2','b','reward'),('p3','c','download')]:
 p.write_text(s)
 PY
 python3 location_ui.py
+python3 search_ui.py
 java -jar apktool.jar b .ui/referral -o .ui/referral-ui.apk
 unzip -p .ui/referral-ui.apk classes.dex >.ui/referral.dex
 test -s .ui/referral.dex
 cp .ui/referral.dex work/classes3.dex
 javac -encoding UTF-8 -cp .ui/classes -d .ui/tests tests/ReferralTest.java
 java -cp .ui/classes:.ui/tests ReferralTest
+javac --release 8 -cp ".ui/classes:$android" -d .ui/tests tests/SearchTest.java
+java -cp ".ui/classes:.ui/tests:$android" SearchTest
