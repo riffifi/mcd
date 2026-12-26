@@ -37,6 +37,11 @@ sdk=Path.home()/'Android/Sdk'
 jar=sdk/'platforms/android-36/android.jar'
 out=Path('.dashboard')
 out.mkdir(exist_ok=True)
+for name in ['Dashboard','NavSkin','CalendarHeader']:
+ source=Path('src/prototype')/(name+'.java')
+ assert 'class '+name+' ' in source.read_text(),source
+for compiled in out.glob('prototype/*.class'):
+ compiled.unlink()
 subprocess.run(['javac','--release','8','-cp',jar,'-d',out,*Path('src/prototype').glob('*.java')],check=True)
 subprocess.run([sdk/'build-tools/36.0.0/d8','--min-api','28','--lib',jar,'--output',out,*out.glob('prototype/*.class')],check=True)
 shutil.copyfile(out/'classes.dex',work/'classes5.dex')

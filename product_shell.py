@@ -3,11 +3,11 @@ import re, shutil
 
 def apply(res,src):
  def field(layout,id,**options):
-  p=res/'layout'/('feature_'+('' if layout.startswith(('last_order','offers_','profile_')) else 'ordering_')+layout+'.xml')
+  p=res/'layout'/('feature_'+('' if layout.startswith(('advent_','last_order','offers_','profile_','restaurants_','cart_','start_','loyalty_')) else 'ordering_')+layout+'.xml')
   def transform(m):
    tag=m[0]
    for key,value in options.items():
-    name=('app:' if key.startswith('layout_constraint') or key in ('drawableStartCompat','backgroundTint') else 'android:')+key
+    name=('app:' if key.startswith('layout_constraint') or key in ('drawableStartCompat','backgroundTint','cornerRadius') else 'android:')+key
     tag=re.sub(' '+name+'="[^"]*"','',tag)
     if value!=None:tag=tag.replace(' ',f' {name}="{value}" ',1)
    return tag
@@ -68,3 +68,5 @@ def apply(res,src):
   shutil.copyfile(src/f'ic_{icon}_color_filled_32.xml',res/f'drawable/shell_profile_{icon}.xml')
   field('profile_more_fragment',id,src='@drawable/shell_profile_'+icon,layout_width='32dip',layout_height='32dip')
   field('profile_more_fragment','btn'+action,background='@drawable/shell_shortcut')
+ import journey
+ journey.apply(res,src,field,shape)

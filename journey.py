@@ -1,0 +1,86 @@
+"""Visual adapters, with no access to account, ordering or payment handlers."""
+import re
+from pathlib import Path
+
+icons={
+ 'pbo_breakfast':'daypart_breakfast_active','filters_breakfast':'daypart_breakfast_active',
+ 'pbo_cafe':'mccafe_color_filled_32','filters_cafe':'mccafe_color_filled_32',
+ 'pbo_auto':'collect_drivethru','filters_auto':'drive_thru_default_32',
+ 'pbo_table':'collect_tableservice','filters_table':'collect_tableservice',
+ 'pick_up_icon_counter':'collect_counter','pick_up_icon_parking':'collect_curbside',
+ 'map_route':'directions_default_32','map_menu':'food_default_32','map_offers':'deals_default_32',
+}
+headings={
+ 'start_view_offers':('tvTitleOffers',23),
+ 'start_view_restaurant':('tvRestTitle',23),
+ 'start_view_ordering_products':('tvTitleOrdering',23),
+ 'loyalty_card_item_header':('tvTitle',22),
+ 'loyalty_item_header':('tvTitle',22),
+ 'restaurants_map_restaurant_header':('tvAddress',20),
+ 'restaurants_map_list_item':('tvAddress',16),
+ 'checkout_fragment':('tvContentPaymentTitle',20),
+}
+bold='@font/shell_bold'
+regular='@font/shell_regular'
+ink='#ff242424'
+
+def apply(res,src,field,shape):
+ for target,source in icons.items():
+  path=res/f'drawable/feature_restaurants_{target}.xml'
+  original=path.read_text()
+  asset=(src/f'ic_{source}.xml').read_text()
+  assert '<vector ' in asset and not re.search(r'[@?]\w+/',asset),source
+  for dim in ('height','width'):
+   pattern=f'android:{dim}="[^"]+"'
+   asset=re.sub(pattern,re.search(pattern,original)[0],asset,count=1)
+  path.write_text(asset)
+ for layout,(id,size) in headings.items():
+  field(layout,id,fontFamily=bold,textSize=f'{size}sp',textColor=ink)
+ for layout,id in [('start_view_offers','tvMoreOffers'),('start_view_ordering_products','tvOrderingViewAll')]:
+  field(layout,id,fontFamily=bold,textColor=ink,minHeight='44dip',gravity='center_vertical')
+ shape('gold_card','#ffffce48',16,True)
+ shape('soft_card','#fff6f6f6',16,True)
+ panel='start_include_section_loyalty_authorized'
+ for id in ['cardSpend','cardCollect','cardGet']:
+  field(panel,id,background='@drawable/shell_'+('gold_card' if id=='cardSpend' else 'soft_card'))
+ for id in ['tvBonusCount','tvBonusLabel','tvGetTitle','tvCollectTitle']:
+  field(panel,id,fontFamily=bold,textColor=ink)
+ field(panel,'tvBonusLoseLabel',fontFamily=regular,textColor='#ff473500')
+ for id in ['tvTitle','tvAmount']:
+  field('loyalty_item_transaction',id,fontFamily=bold)
+ field('loyalty_item_transaction','tvDescription',fontFamily=regular)
+ for id in ['btRoute','btMenu','btOffers']:
+  field('restaurants_map_restaurant_header',id,background='@drawable/shell_'+('gold_card' if id=='btMenu' else 'soft_card'),
+        textColor=ink,fontFamily=bold,drawablePadding='5dip')
+ field('restaurants_map_service_icon','tvLabel',fontFamily=regular,textColor=ink)
+ for id in ['tvPhone','tvWorkingHours','tvDistance']:
+  field('restaurants_map_restaurant_content',id,fontFamily=bold)
+ for layout in ['cart_item_product','cart_item_product_test']:
+  for id in ['tvTitle','tvAmount','tvCount']:
+   field(layout,id,fontFamily=bold)
+ field('cart_item_product','layoutProduct',background='@drawable/shell_soft_card')
+ for id in ['tvTotalTitle','tvTotalAmount']:
+  field('cart_item_total',id,fontFamily=bold,textSize='20sp')
+ for id in ['tvSubTotal','tvSubTotalName','tvDeliveryPrice','tvServiceFeeCount','tvDiscount']:
+  field('cart_item_totals',id,fontFamily=regular)
+ for id in ['mopLayoutProceed','deliveryProceedLayout']:
+  field('cart_fragment',id,background='@drawable/shell_action',minHeight='52dip')
+ for id in ['tvMopTotalInfo','tvMopTotalPrice','tvDeliveryTotalInfo','tvDeliveryTotalPrice']:
+  field('cart_fragment',id,fontFamily=bold,textColor=ink)
+ for id in ['tvTotalCount','tvTotalLabel','tvEmailTitle','tvDispatchTitle']:
+  field('checkout_fragment',id,fontFamily=bold)
+ selector=res/'color/shell_proceed.xml'
+ selector.write_text('<selector xmlns:android="http://schemas.android.com/apk/res/android"><item android:state_enabled="false" android:color="#ffe5e5e5"/><item android:color="#ffffbc0d"/></selector>')
+ field('checkout_fragment','btnProceed',backgroundTint='@color/shell_proceed',fontFamily=bold,textColor=ink,cornerRadius='10dip',minHeight='48dip')
+ # Keep the live price image, expiration, offer terms and existing click targets.
+ field('advent_banner_day_offer','tvTastyCalendar',fontFamily=bold,textColor=ink,textSize='15sp')
+ for part in ['tvTakeDayOfferPart1','tvTakeDayOfferPart2']:
+  field('advent_banner_day_offer',part,fontFamily=bold,textColor=ink)
+ field('start_advent_state_ongoing','blockTitle',fontFamily=bold,textColor=ink,textSize='22sp')
+ for name in ['feature_advent_calendar_title','feature_advent_ongoing_title','feature_advent_teaser_title','feature_advent_day_offer_title']:
+  p=res/'values/strings.xml'
+  s,n=re.subn(r'(<string name="'+name+'">)[^<]*',r'\1МакКалендарь',p.read_text())
+  assert n==1
+  p.write_text(s)
+ header=res/'layout/item_advent_calendar_header.xml'
+ header.write_text(header.read_text().replace('<ImageView ','<prototype.CalendarHeader '))

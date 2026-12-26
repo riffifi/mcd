@@ -37,3 +37,9 @@ Device checks during development covered opening a product from the menu, render
 The app contains Compose and Material code. The added layer uses platform views with the existing ConstraintLayout and Material components. It does not upgrade the original app's bundled framework or alter its obfuscated client classes.
 
 The installed APK matched SHA-256 `c137b348e9946cbcee2aadd33e0a7d239341312eb4ca1fe617f96746f3a8cbdc`. Both chooser buttons rendered gold with dark labels. A 728-frame sample including startup reported 12 janky frames, median 6 ms, 95th percentile 9 ms and 99th percentile 40 ms. These measurements do not establish an improvement over previous versions. Profile and offer styling still need an on-device visual check. The remaining home feed, restaurant details and transaction layouts still need deeper adaptation.
+
+## Restaurant, rewards and cart pass
+
+The installed signed prototype matched SHA-256 `3b69c826af6d9327a8e90f3d9847da8f3beb2c3c0cf2e4a99f3088dd63f7afe4`. The verifier compares all 35 changed layout structures with their original bindings, accounting for the two added presentation views and the calendar header subclass. It checks 13 vector replacements, the original code and native libraries, all packaged assets, resource IDs and permissions. It compares declared action flags and text bindings in cart, checkout and loyalty layouts. These checks cover static resources, not runtime order submission.
+
+The order panel now asks «Что закажем?» so the original personalized greeting appears once. The app launched and the phone displayed the rewards catalog. Live restaurant photography still shows operator packaging. The calendar header, service artwork, cart and checkout have not all been inspected on the device. No account changes, payments or orders were performed.

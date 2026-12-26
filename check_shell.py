@@ -17,7 +17,7 @@ with zipfile.ZipFile(base) as a,zipfile.ZipFile(new) as b:
   return {n for n in z.namelist() if n.endswith(('.dex','.so')) or n.startswith('assets/')}
  assert files(a)|{'classes5.dex'}==files(b)
  assert b.read('classes5.dex')==Path('.dashboard/classes.dex').read_bytes()
- for name in ['Dashboard','NavSkin']:
+ for name in ['Dashboard','NavSkin','CalendarHeader']:
   assert f'Lprototype/{name};'.encode() in b.read('classes5.dex')
  for f in files(a):assert a.read(f)==b.read(f),f
  print(len(files(a)),'unchanged code, library and asset files')
@@ -28,16 +28,35 @@ with zipfile.ZipFile(base) as a,zipfile.ZipFile(new) as b:
  for name in ['start','offers','menu','map','more']:
   for state in ['default','color_filled']:
    assert 'E: vector' in dump(new,'xmltree',f'res/drawable/shell_{name}_{state}.xml')
- for layout in ['activity_main','feature_ordering_catalog_fragment','feature_ordering_catalog_item_product','feature_start_fragment_start2','feature_ordering_product_item_description','feature_ordering_product_item_header','feature_ordering_product_fragment','feature_ordering_search_fragment','feature_last_order_address_modal_default','feature_profile_more_fragment','feature_offers_item_offer','feature_offers_item_detail_header','feature_offers_item_section_header']:
+ import journey
+ for name in journey.icons:
+  path=f'res/drawable/feature_restaurants_{name}.xml'
+  assert 'E: vector' in dump(new,'xmltree',path),path
+  assert a.read(path)!=b.read(path),path
+ source=base.parent/'latest-mcd-rus/res/layout'
+ layouts=[p.stem for p in Path('.global-shell-v2/res/layout').glob('*.xml')
+          if (source/p.name).read_bytes()!=p.read_bytes()]
+ assert {'feature_cart_fragment','feature_ordering_checkout_fragment','feature_start_include_section_loyalty_authorized',
+         'feature_restaurants_map_restaurant_header','feature_loyalty_item_transaction'}<=set(layouts)
+ print('Checking',len(layouts),'modified layouts and',len(journey.icons),'service vectors')
+ for layout in layouts:
   path='res/layout/'+layout+'.xml'
   def structure(apk):
    return [l.split(' (line=')[0] for l in dump(apk,'xmltree',path).splitlines() if 'E: ' in l or 'android:id(' in l]
+  if layout.startswith(('feature_cart_', 'feature_ordering_checkout_', 'feature_loyalty_')):
+   def actions(apk):
+    return [l.strip() for l in dump(apk,'xmltree',path).splitlines()
+            if re.search(r'android:(enabled|clickable|onClick|visibility|text|checked|focusable)\(',l)]
+   assert actions(base)==actions(new),layout
   actual=structure(new)
   extra={'activity_main':'NavSkin','feature_start_fragment_start2':'Dashboard'}.get(layout)
   if extra:
    matches=[l for l in actual if l.strip()=='E: prototype.'+extra]
    assert len(matches)==1
    actual.remove(matches[0])
+  if layout=='item_advent_calendar_header':
+   assert len(actual)==1 and actual[0].strip()=='E: prototype.CalendarHeader'
+   actual=[actual[0].replace('prototype.CalendarHeader','ImageView')]
   assert structure(base)==actual,layout
 print('IDs, permissions, layout structure, Cyrillic, ruble, 10 navigation vectors passed')
 print(hashlib.sha256(new.read_bytes()).hexdigest())

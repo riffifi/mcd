@@ -5,7 +5,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.widget.*;
 import android.util.AttributeSet;
-import java.util.Calendar;
+
 
 /** Standalone presentation layer. Route through the original bottom navigation. */
 public final class Dashboard extends LinearLayout {
@@ -75,8 +75,7 @@ public final class Dashboard extends LinearLayout {
         LinearLayout copy=new LinearLayout(c);
         copy.setOrientation(VERTICAL);
         copy.setPadding(dp(17),dp(18),dp(121),dp(18));
-        int hour=Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-        TextView headline=text(hour<5?"Доброй ночи!":hour<12?"Доброе утро!":hour<18?"Добрый день!":"Добрый вечер!",25,true);
+        TextView headline=text("Что закажем?",25,true);
         headline.setAutoSizeTextTypeUniformWithConfiguration(16,25,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         headline.setMaxLines(1);
         copy.addView(headline,-1,dp(35));
