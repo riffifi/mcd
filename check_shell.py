@@ -28,7 +28,7 @@ with zipfile.ZipFile(base) as a,zipfile.ZipFile(new) as b:
  for name in ['start','offers','menu','map','more']:
   for state in ['default','color_filled']:
    assert 'E: vector' in dump(new,'xmltree',f'res/drawable/shell_{name}_{state}.xml')
- for layout in ['activity_main','feature_ordering_catalog_fragment','feature_ordering_catalog_item_product','feature_start_fragment_start2']:
+ for layout in ['activity_main','feature_ordering_catalog_fragment','feature_ordering_catalog_item_product','feature_start_fragment_start2','feature_ordering_product_item_description','feature_ordering_product_item_header','feature_ordering_product_fragment','feature_ordering_search_fragment','feature_last_order_address_modal_default','feature_profile_more_fragment','feature_offers_item_offer','feature_offers_item_detail_header','feature_offers_item_section_header']:
   path='res/layout/'+layout+'.xml'
   def structure(apk):
    return [l.split(' (line=')[0] for l in dump(apk,'xmltree',path).splitlines() if 'E: ' in l or 'android:id(' in l]

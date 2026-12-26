@@ -24,6 +24,19 @@ public final class Dashboard extends LinearLayout {
         v.setIncludeFontPadding(false);
         return v;
     }
+    private void feedback(View view,int radius){
+        view.setForeground(new android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(0x20000000),null,shape(0xffffffff,radius)));
+        view.setOnTouchListener((v,event)->{
+            if(!android.animation.ValueAnimator.areAnimatorsEnabled())return false;
+            int action=event.getActionMasked();
+            if(action==MotionEvent.ACTION_DOWN||action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){
+                float scale=action==MotionEvent.ACTION_DOWN?.975f:1f;
+                v.animate().scaleX(scale).scaleY(scale).setDuration(scale==1f?160:80).start();
+            }
+            return false;
+        });
+    }
     private void route(String id){
         View tab=getRootView().findViewById(res("id",id));
         if(tab!=null && tab.isEnabled())tab.performClick();
@@ -42,6 +55,7 @@ public final class Dashboard extends LinearLayout {
         TextView label=text(title,14,true);
         label.setPadding(dp(6),0,0,0);
         tile.addView(label);
+        feedback(tile,12);
         tile.setOnClickListener(v->route(destination));
         LayoutParams lp=new LayoutParams(0,dp(56),1);
         if(row.getChildCount()>0)lp.leftMargin=dp(10);
@@ -74,6 +88,7 @@ public final class Dashboard extends LinearLayout {
         LayoutParams button=new LayoutParams(-2,dp(44));button.topMargin=dp(16);
         copy.addView(order,button);
         hero.addView(copy,-1,-2);
+        feedback(hero,18);
         hero.setOnClickListener(v->route("menuMenu"));
         addView(hero,-1,-2);
         LinearLayout row=new LinearLayout(c);

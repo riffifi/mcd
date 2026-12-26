@@ -31,6 +31,8 @@ patch('drawable/feature_ordering_add_yellow_back_white_cross.xml',lambda s:s.rep
 patch('drawable/feature_ordering_ic_plus_active.xml',lambda s:s.replace('#ffffffff','#ff242424'))
 patch('layout/feature_ordering_catalog_item_product.xml',lambda s:s.replace('android:gravity="center" android:id="@id/tvTitle"','android:gravity="start" android:id="@id/tvTitle"').replace('android:background="#ffffffff"','android:background="#fff7f7f7"').replace('android:layout_marginHorizontal="@dimen/offset_16"','android:layout_marginHorizontal="@dimen/offset_12"'))
 patch('values/strings.xml',lambda s:s.replace('name="common_ui_start">Начало','name="common_ui_start">Главная'))
+import product_shell
+product_shell.apply(res,src)
 sdk=Path.home()/'Android/Sdk'
 jar=sdk/'platforms/android-36/android.jar'
 out=Path('.dashboard')

@@ -7,6 +7,8 @@ import android.util.AttributeSet;
 import android.graphics.drawable.Drawable;
 
 public final class NavSkin extends View implements ViewTreeObserver.OnGlobalLayoutListener {
+    private View bar;
+    private final View[] tabs=new View[5];
     private final String[] names={"start","offers","menu","map","more"};
     private final int[] ids={0x7f0b04db,0x7f0b04da,0x7f0b04d8,0x7f0b04d7,0x7f0b04d9};
     private final Drawable[][] icons=new Drawable[5][2];
@@ -36,10 +38,11 @@ public final class NavSkin extends View implements ViewTreeObserver.OnGlobalLayo
         }
     }
     public void onGlobalLayout(){
-        View bar=getRootView().findViewById(0x7f0b00a8);
+        if(bar==null || !bar.isAttachedToWindow())bar=getRootView().findViewById(0x7f0b00a8);
         if(bar==null||!bar.isShown())return;
         for(int i=0;i<ids.length;i++){
-            View tab=bar.findViewById(ids[i]);
+            View tab=tabs[i];
+            if(tab==null||!tab.isAttachedToWindow())tabs[i]=tab=bar.findViewById(ids[i]);
             if(tab!=null)style(tab,i,tab.isSelected());
         }
     }
