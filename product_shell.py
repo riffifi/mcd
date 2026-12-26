@@ -7,7 +7,7 @@ def apply(res,src):
   def transform(m):
    tag=m[0]
    for key,value in options.items():
-    name=('app:' if key.startswith('layout_constraint') or key in ('drawableStartCompat','backgroundTint','cornerRadius') else 'android:')+key
+    name=('app:' if key.startswith('layout_constraint') or key in ('drawableStartCompat','backgroundTint','cornerRadius','iconTint') else 'android:')+key
     tag=re.sub(' '+name+'="[^"]*"','',tag)
     if value!=None:tag=tag.replace(' ',f' {name}="{value}" ',1)
    return tag

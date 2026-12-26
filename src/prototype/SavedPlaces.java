@@ -10,7 +10,7 @@ import android.widget.*;
 import java.util.*;
 
 /** Only explicit favorites are persisted. No location or account APIs. */
-public final class SavedPlaces extends TextView implements TextWatcher {
+public final class SavedPlaces extends TextView implements TextWatcher, SharedPreferences.OnSharedPreferenceChangeListener {
     private final boolean picker;
     private final SharedPreferences store;
     private final Drawable star,filled;
@@ -65,6 +65,7 @@ public final class SavedPlaces extends TextView implements TextWatcher {
     @Override protected void onAttachedToWindow(){
         super.onAttachedToWindow();
         if(picker)return;
+        store.registerOnSharedPreferenceChangeListener(this);
         ViewGroup group=(ViewGroup)getParent();
         address=group.findViewById(0x7f0b0813);
         city=group.findViewById(0x7f0b0848);
@@ -73,10 +74,14 @@ public final class SavedPlaces extends TextView implements TextWatcher {
         last=null;refresh();
     }
     @Override protected void onDetachedFromWindow(){
+        store.unregisterOnSharedPreferenceChangeListener(this);
         if(address!=null)address.removeTextChangedListener(this);
         if(city!=null)city.removeTextChangedListener(this);
         address=city=null;
         super.onDetachedFromWindow();
+    }
+    public void onSharedPreferenceChanged(SharedPreferences prefs,String changed){
+        last=null;refresh();
     }
     public void afterTextChanged(Editable text){refresh();}
     public void beforeTextChanged(CharSequence text,int start,int count,int after){}
@@ -87,12 +92,27 @@ public final class SavedPlaces extends TextView implements TextWatcher {
         AlertDialog.Builder b=new AlertDialog.Builder(getContext(),android.R.style.Theme_Material_Light_Dialog_Alert)
             .setTitle("Избранные рестораны").setNegativeButton("Закрыть",null);
         if(names.length==0)b.setMessage("Откройте карточку ресторана на карте и нажмите «В избранное». Список хранится на этом устройстве.");
-        else b.setItems(names,(d,i)->choose(names[i]));
+        else {
+            ArrayAdapter<String> rows=new ArrayAdapter<String>(getContext(),android.R.layout.simple_list_item_1,names){
+                @Override public View getView(int pos, View recycled, ViewGroup parent){
+                    TextView row=recycled instanceof TextView?(TextView)recycled:new TextView(getContext());
+                    row.setText(PlaceLabel.display(names[pos]));
+                    row.setTextColor(0xff242424);
+                    row.setTextSize(16);
+                    row.setTypeface(getResources().getFont(getResources().getIdentifier("shell_regular","font",getContext().getPackageName())));
+                    row.setPadding(dp(20),dp(16),dp(20),dp(16));
+                    row.setCompoundDrawables(icon("shell_star_selected"),null,null,null);
+                    row.setCompoundDrawablePadding(dp(12));
+                    return row;
+                }
+            };
+            b.setAdapter(rows,(d,i)->choose(names[i]));
+        }
         b.show();
     }
     private void choose(String name){
         new AlertDialog.Builder(getContext(),android.R.style.Theme_Material_Light_Dialog_Alert)
-          .setTitle(name).setNegativeButton("Назад",(d,i)->showPlaces())
+          .setTitle(PlaceLabel.display(name)).setNegativeButton("Назад",(d,i)->showPlaces())
           .setNeutralButton("Удалить",(d,i)->{store.edit().remove(name).apply();showPlaces();})
           .setPositiveButton("Найти",(d,i)->{
               ViewGroup group=(ViewGroup)getParent();
@@ -100,7 +120,7 @@ public final class SavedPlaces extends TextView implements TextWatcher {
               EditText field=group.findViewById(0x7f0b0612);
               if(field==null){Toast.makeText(getContext(),"Поиск пока недоступен",Toast.LENGTH_SHORT).show();return;}
               field.requestFocus();
-              field.setText(store.getString(name,""));
+              field.setText(PlaceLabel.display(store.getString(name,"")));
               field.setSelection(field.length());
           }).show();
     }

@@ -17,7 +17,7 @@ with zipfile.ZipFile(base) as a,zipfile.ZipFile(new) as b:
   return {n for n in z.namelist() if n.endswith(('.dex','.so')) or n.startswith('assets/')}
  assert files(a)|{'classes5.dex'}==files(b)
  assert b.read('classes5.dex')==Path('.dashboard/classes.dex').read_bytes()
- for name in ['Dashboard','NavSkin','CalendarHeader','SavedPlaces']:
+ for name in ['Dashboard','NavSkin','CalendarHeader','SavedPlaces','PlaceLabel']:
   assert f'Lprototype/{name};'.encode() in b.read('classes5.dex')
  for f in files(a):assert a.read(f)==b.read(f),f
  print(len(files(a)),'unchanged code, library and asset files')
@@ -60,3 +60,12 @@ with zipfile.ZipFile(base) as a,zipfile.ZipFile(new) as b:
   assert structure(base)==actual,layout
 print('IDs, permissions, layout structure, Cyrillic, ruble, 10 navigation vectors passed')
 print(hashlib.sha256(new.read_bytes()).hexdigest())
+for name in ['shell_add','shell_remove','shell_ink']:
+ xml=dump(new,'xmltree','res/color/'+name+'.xml')
+ assert xml.count('E: item')==2 and 'android:state_enabled' in xml,name
+for name,flag in [('feature_ordering_product_size_bg','state_selected'),('feature_ordering_check_box_button','state_checked')]:
+ path='res/drawable/'+name+'.xml'
+ def states(apk):
+  return [line.strip() for line in dump(apk,'xmltree',path).splitlines() if 'android:state_' in line or 'android:drawable(' in line]
+ assert states(base)==states(new) and flag in str(states(new)),name
+print('Preserved choice states and disabled cart controls')

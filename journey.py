@@ -100,3 +100,35 @@ def apply(res,src,field,shape):
   s,n=re.subn(pattern,lambda m:m[0].replace('android:layout_width="fill_parent"','android:layout_width="0dip" android:layout_weight="1"')+'<prototype.SavedPlaces android:tag="saved_list" android:layout_marginStart="6dip" android:layout_width="48dip" android:layout_height="48dip" android:background="@drawable/new_design_background_white" />',s)
   assert n==1 and 'horizontal" android:id="@id/searchContainer"' in s
   search.write_text(s)
+
+ # Match global customization rows without altering the original checked state or choice logic.
+ for layout in ['product_item_group_header','product_item_can_adds_header']:
+  field(layout,'tvHeader',fontFamily=bold,textSize='19sp',textColor=ink)
+ for layout in ['product_item_composition','product_item_addition']:
+  field(layout,'tvTitle',fontFamily=bold,textSize='16sp',textColor=ink)
+  field(layout,'ivProduct',layout_width='64dip',layout_height='64dip')
+  field(layout,'mcCardView',background='#fff7f7f7')
+ for id in ['tvSelectedProductTitle','tvSelectProduct']:
+  field('product_item_choice_card',id,fontFamily=bold,textSize='16sp')
+ field('product_item_choice_card','ivProductInfo',layout_height='44dip',layout_width='44dip',padding='8dip')
+ for layout in ['product_item_choice_card','product_item_addition']:
+  field(layout,'tvAdditionalPrice',fontFamily=regular,textColor='#ff565656')
+ field('product_item_size_button','tvName',fontFamily=bold,textColor=ink)
+ field('product_item_size_button','tvPrice',fontFamily=regular,textColor='#ff565656')
+ for name,before,after in [
+  ('feature_ordering_product_size_bg_selected','@color/white','#fffff3cf'),
+  ('feature_ordering_product_size_bg_selected','@color/text_tertiary','#ffffbc0d'),
+  ('feature_ordering_check_box_checked_frame','@color/bg_accent','#ffffbc0d'),
+  ('feature_ordering_check_mark','?primaryOnColor',ink)]:
+  p=res/f'drawable/{name}.xml'
+  p.write_text(p.read_text().replace(before,after))
+ for role,enabled,disabled in [('add','#ffffbc0d','#ffe8e8e8'),('remove','#ffffffff','#ffe8e8e8'),('ink',ink,'#ff878787')]:
+  (res/f'color/shell_{role}.xml').write_text(f'<selector xmlns:android="http://schemas.android.com/apk/res/android"><item android:state_enabled="false" android:color="{disabled}"/><item android:color="{enabled}"/></selector>')
+ for layout in ['cart_item_product','cart_item_product_test']:
+  for id,role in [('btnAdd','add'),('btnRemove','remove')]:
+   field(layout,id,cornerRadius='24dip',minWidth='44dip',minHeight='44dip',iconTint='@color/shell_ink',backgroundTint='@color/shell_'+role)
+  for id in ['tvAddons','tvSubtitle']:
+   field(layout,id,fontFamily=regular)
+ field('cart_item_place','tvAddress',fontFamily=bold,textSize='17sp')
+ field('cart_item_place','tvTitleAddress',fontFamily=regular)
+ field('cart_item_suggestions','tvSuggestionsTitle',fontFamily=bold,textSize='20sp')

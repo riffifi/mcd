@@ -49,3 +49,17 @@ The order panel now asks «Что закажем?» so the original personalized
 Use «В избранное» in a restaurant header and the star beside the map search field to browse saved places. Selecting «Найти» fills the original search field with the saved address. It does not select a restaurant or change the order location. Saved labels use the city and address shown by the Russian client. These are device-local, shared across logins on that installation, and removable from the list. They do not sync to an account.
 
 The installed build matched SHA-256 `90fd66e8a776f0dc84409f681f98c9c06a974b64d7079b83d96fc6b25ccdb9f0`. The map view hierarchy exposed the original search field and one «Избранные рестораны» control. The verifier checked 36 modified layouts. Run `python3 tests/saved_places.py` for synthetic address key and toggle checks. Full tap-through of saving a real restaurant and reopening it from the list remains unverified.
+
+## Customization and saved list pass
+
+The original star control opened the saved list on the phone. A repeated city prefix appeared in the restaurant labels. The new formatting strips repeated city prefixes from display and search strings only. The stored keys and addresses remain untouched. The list shows the global star alongside each entry. The detail action listens for deletions from the list while the restaurant remains open.
+
+Customization rows, size states, add-on prices and cart quantity controls now use the fork typography and colors. The signed update installed with SHA-256 `4c3b97ad7f6bcdc4b5d14dbeb83785dec79d48ad1ff1bab68f4aa93ef2321e11`. The verifier checked 44 modified layouts and preserved choice-selector references. The phone exposed the map search and favorites control after updating. Visual verification of the corrected list and editing a live cart remain outstanding. No restaurant selection or order change was made during this check.
+
+Run the formatting regression tests with
+
+```sh
+javac -d .dashboard src/prototype/PlaceLabel.java tests/PlaceLabelTest.java
+java -cp .dashboard PlaceLabelTest
+python3 tests/saved_places.py
+```
