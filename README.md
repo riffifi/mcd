@@ -1,45 +1,15 @@
-# Макдоналдс · RU
+# Global RU UI experiment
 
-Неофициальное оформление Android-приложения версии 15.2.0. В сборке используются золотые арки, русские названия меню и анимации из старого приложения.
+An unofficial Android resource prototype. The Russian package identifier is unchanged. Its dedicated test signature prevents replacing an existing installation signed with a different key. Use an isolated test device or emulator. Do not uninstall a working app to test this build.
 
-[Последняя сборка APK](https://github.com/riffifi/mcd/releases/latest/download/McDonalds-RU.apk) · [Версии и контрольные суммы](https://github.com/riffifi/mcd/releases)
+The five navigation destinations retain their existing Russian handlers. Icons come from the supplied global app. The home and menu headers, catalog card typography, prices and add control have been restyled. The two Speedee fonts use the Cyrillic coverage added by fonts.py. Remaining flows use the Russian screens. This is not a complete global client.
 
-![Анимация запуска](launch-preview.gif)
-
-## Перед установкой
-
-Тестовая сборка подписана отдельным ключом. Android не установит её поверх оригинала. Удаление приложения может привести к потере данных. Для тестирования лучше использовать отдельное устройство без оригинала.
-
-Сборка обращается к сервисам действующего российского оператора. Его название и фирменные знаки могут встречаться на загружаемых фотографиях, в акциях, юридических документах и при оплате. Не используйте реальные платёжные данные и не оформляйте заказы в тестовой сборке. Некоторые функции зависят от HMS Core и подписи приложения.
-
-## Меню разработчика
-
-Удерживайте золотые арки вверху главного экрана. Пункт «Добавить бонусы · демо» показывает введённое число на карточке авторизованного пользователя. Демо-бонусы нельзя потратить. Баланс аккаунта и QR-код не меняются. Чтобы убрать демо, нажмите на карточку и выберите «Вернуть реальный баланс».
-
-В этом же меню можно проверить замену названия блюда и посмотреть сведения о сборке.
-
-## Версия 1.3.4
-
-- На рабочем столе теперь «Макдоналдс» и жёлтые арки на белом фоне. Также доступны графитовый и кремовый значки.
-- Включите «Все цены по 1 ₽» долгим нажатием на арки главного экрана. Подпись «Тестовые цены» перенесена в шапку меню. На карточках указано «1 ₽».
-- В режиме просмотра цены изменены в меню, поиске, карточках блюд, вариантах, рекомендациях и корзине. Тестовая сумма равна числу единиц в корзине, умноженному на 1 ₽. Отдельно выбранные модификаторы внутри блюда не считаются самостоятельными единицами. Пока количество неизвестно, отображается прочерк.
-- Режим меняет только отображение цен. Стоимость доставки и услуг, чеки, история заказов, условия акций и цены внутри рекламных изображений не меняются. Состав корзины настоящий. Из корзины можно перейти к оформлению заказа для самовывоза и доставки. При оформлении заказа и в деталях суммы показана демо-стоимость товаров по 1 ₽ за единицу без учёта сборов и скидок. Оплата отключена в приложении до выхода из режима.
-- Чтобы вернуть обычные цены и оплату, снова удерживайте арки на главной и выключите режим. Проверьте состав корзины и реальные суммы.
-- Карточка демо-бонусов использует шрифт, фон и значок обычной карточки. Демо-бонусы не списываются.
-- В поиске появились отдельные кнопки «Цена», «Фильтры» и «Сбросить». Можно выбрать один из семи пределов цены, наличие и МакКомбо. Кнопка очистки сдвинута к правому краю поля.
-- Новый заголовок МакКалендаря. Экспериментальная тёмная тема с переключателем на Android 12 и новее. Возможны светлые элементы и отличия на разных устройствах.
-
-## Локальная сборка
-
-Понадобятся Linux, JDK 21 или новее, Android SDK в ~/Android/Sdk с платформой 36 и Build Tools 36.0.0, Python 3, Cairo, DejaVu Sans Bold, OpenSSL и утилиты zip и unzip.
-
-Поместите три исходных APK и Apktool 2.11.1 в корень проекта. Имена файлов и контрольные суммы указаны в [input.sha256](input.sha256). Исходные APK, распакованные каталоги и ключи подписи не входят в репозиторий.
+From a fresh worktree, point the scripts at the original workspace containing apktool.jar, the original APK, both decoded trees and the extended fonts in work/res/font.
 
 ```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install -r requirements.txt
-bash prepare.sh
+python3 global_shell.py ../mcd
+bash sign_shell.sh
+PYTHONPATH=../mcd/.deps python3 check_shell.py ../mcd Global-RU-prototype.apk
 ```
 
-Результат сборки — McDonalds-RU-15.2.0-test.apk. Сохраните local.jks и local.pass в надёжном месте для обновлений. [Проверки и ограничения](TESTING.md).
+The initial signed build passed APK signature, resource ID, layout structure, font and permission checks. All 64 DEX, library and assets entries matched the original Russian APK byte for byte. This does not prove that server authentication works with a different signature. No runtime or order tests were performed.
