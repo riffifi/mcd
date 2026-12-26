@@ -43,3 +43,9 @@ The installed APK matched SHA-256 `c137b348e9946cbcee2aadd33e0a7d239341312eb4ca1
 The installed signed prototype matched SHA-256 `3b69c826af6d9327a8e90f3d9847da8f3beb2c3c0cf2e4a99f3088dd63f7afe4`. The verifier compares all 35 changed layout structures with their original bindings, accounting for the two added presentation views and the calendar header subclass. It checks 13 vector replacements, the original code and native libraries, all packaged assets, resource IDs and permissions. It compares declared action flags and text bindings in cart, checkout and loyalty layouts. These checks cover static resources, not runtime order submission.
 
 The order panel now asks «Что закажем?» so the original personalized greeting appears once. The app launched and the phone displayed the rewards catalog. Live restaurant photography still shows operator packaging. The calendar header, service artwork, cart and checkout have not all been inspected on the device. No account changes, payments or orders were performed.
+
+## Local restaurant favorites
+
+Use «В избранное» in a restaurant header and the star beside the map search field to browse saved places. Selecting «Найти» fills the original search field with the saved address. It does not select a restaurant or change the order location. Saved labels use the city and address shown by the Russian client. These are device-local, shared across logins on that installation, and removable from the list. They do not sync to an account.
+
+The installed build matched SHA-256 `90fd66e8a776f0dc84409f681f98c9c06a974b64d7079b83d96fc6b25ccdb9f0`. The map view hierarchy exposed the original search field and one «Избранные рестораны» control. The verifier checked 36 modified layouts. Run `python3 tests/saved_places.py` for synthetic address key and toggle checks. Full tap-through of saving a real restaurant and reopening it from the list remains unverified.

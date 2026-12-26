@@ -17,7 +17,7 @@ with zipfile.ZipFile(base) as a,zipfile.ZipFile(new) as b:
   return {n for n in z.namelist() if n.endswith(('.dex','.so')) or n.startswith('assets/')}
  assert files(a)|{'classes5.dex'}==files(b)
  assert b.read('classes5.dex')==Path('.dashboard/classes.dex').read_bytes()
- for name in ['Dashboard','NavSkin','CalendarHeader']:
+ for name in ['Dashboard','NavSkin','CalendarHeader','SavedPlaces']:
   assert f'Lprototype/{name};'.encode() in b.read('classes5.dex')
  for f in files(a):assert a.read(f)==b.read(f),f
  print(len(files(a)),'unchanged code, library and asset files')
@@ -49,7 +49,7 @@ with zipfile.ZipFile(base) as a,zipfile.ZipFile(new) as b:
             if re.search(r'android:(enabled|clickable|onClick|visibility|text|checked|focusable)\(',l)]
    assert actions(base)==actions(new),layout
   actual=structure(new)
-  extra={'activity_main':'NavSkin','feature_start_fragment_start2':'Dashboard'}.get(layout)
+  extra={'fragment_restaurants_map':'SavedPlaces','feature_restaurants_map_restaurant_header':'SavedPlaces','activity_main':'NavSkin','feature_start_fragment_start2':'Dashboard'}.get(layout)
   if extra:
    matches=[l for l in actual if l.strip()=='E: prototype.'+extra]
    assert len(matches)==1

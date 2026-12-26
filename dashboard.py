@@ -37,7 +37,7 @@ sdk=Path.home()/'Android/Sdk'
 jar=sdk/'platforms/android-36/android.jar'
 out=Path('.dashboard')
 out.mkdir(exist_ok=True)
-for name in ['Dashboard','NavSkin','CalendarHeader']:
+for name in ['Dashboard','NavSkin','CalendarHeader','SavedPlaces']:
  source=Path('src/prototype')/(name+'.java')
  assert 'class '+name+' ' in source.read_text(),source
 for compiled in out.glob('prototype/*.class'):

@@ -84,3 +84,19 @@ def apply(res,src,field,shape):
   p.write_text(s)
  header=res/'layout/item_advent_calendar_header.xml'
  header.write_text(header.read_text().replace('<ImageView ','<prototype.CalendarHeader '))
+ import shutil
+ for suffix,style in [('', 'default'),('_selected','color_filled')]:
+  shutil.copyfile(src/f'ic_favorite_{style}_32.xml',res/f'drawable/shell_star{suffix}.xml')
+ header=res/'layout/feature_restaurants_map_restaurant_header.xml'
+ s=header.read_text()
+ if 'prototype.SavedPlaces' not in s:
+  s=s.replace('</merge>','<prototype.SavedPlaces android:layout_width="wrap_content" android:layout_height="48dip" android:layout_gravity="center_horizontal" android:paddingHorizontal="16dip" android:background="@drawable/shell_touch" /></merge>')
+  header.write_text(s)
+ search=res/'layout/fragment_restaurants_map.xml'
+ s=search.read_text()
+ if 'prototype.SavedPlaces' not in s:
+  s=s.replace('android:orientation="vertical" android:id="@id/searchContainer"','android:orientation="horizontal" android:id="@id/searchContainer"')
+  pattern=r'<androidx.appcompat.widget.SearchView android:id="@id/searchView" [^>]*/>'
+  s,n=re.subn(pattern,lambda m:m[0].replace('android:layout_width="fill_parent"','android:layout_width="0dip" android:layout_weight="1"')+'<prototype.SavedPlaces android:tag="saved_list" android:layout_marginStart="6dip" android:layout_width="48dip" android:layout_height="48dip" android:background="@drawable/new_design_background_white" />',s)
+  assert n==1 and 'horizontal" android:id="@id/searchContainer"' in s
+  search.write_text(s)
