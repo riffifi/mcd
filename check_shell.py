@@ -15,7 +15,10 @@ assert dump(base,'permissions')==dump(new,'permissions')
 with zipfile.ZipFile(base) as a,zipfile.ZipFile(new) as b:
  def files(z):
   return {n for n in z.namelist() if n.endswith(('.dex','.so')) or n.startswith('assets/')}
- assert files(a)==files(b)
+ assert files(a)|{'classes5.dex'}==files(b)
+ assert b.read('classes5.dex')==Path('.dashboard/classes.dex').read_bytes()
+ for name in ['Dashboard','NavSkin']:
+  assert f'Lprototype/{name};'.encode() in b.read('classes5.dex')
  for f in files(a):assert a.read(f)==b.read(f),f
  print(len(files(a)),'unchanged code, library and asset files')
  assert b.testzip() is None
@@ -29,6 +32,12 @@ with zipfile.ZipFile(base) as a,zipfile.ZipFile(new) as b:
   path='res/layout/'+layout+'.xml'
   def structure(apk):
    return [l.split(' (line=')[0] for l in dump(apk,'xmltree',path).splitlines() if 'E: ' in l or 'android:id(' in l]
-  assert structure(base)==structure(new),layout
+  actual=structure(new)
+  extra={'activity_main':'NavSkin','feature_start_fragment_start2':'Dashboard'}.get(layout)
+  if extra:
+   matches=[l for l in actual if l.strip()=='E: prototype.'+extra]
+   assert len(matches)==1
+   actual.remove(matches[0])
+  assert structure(base)==actual,layout
 print('IDs, permissions, layout structure, Cyrillic, ruble, 10 navigation vectors passed')
 print(hashlib.sha256(new.read_bytes()).hexdigest())
