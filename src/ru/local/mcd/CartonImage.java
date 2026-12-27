@@ -5,6 +5,11 @@ import android.graphics.*;
 import android.graphics.drawable.*;
 import android.util.AttributeSet;
 import android.widget.ImageView;
+import java.lang.ref.WeakReference;
+import java.util.WeakHashMap;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 /** Limit the packaging artwork to recognized product photos, in image coordinates. */
 public final class CartonImage extends ImageView {
@@ -15,7 +20,65 @@ public final class CartonImage extends ImageView {
     private static final int[] WARM={0x00ffecea,0xffeee9e7,0xffe0d9d7,0xffc7b8b5,0x00b4a09a};
     private static final int[] RED={0xffff6236,0xffed3018,0xffd80d08,0xffaa0804,0xff800803};
     private static final float[] STOPS={0,.17f,.5f,.83f,1};
+    private final Shader drink = new LinearGradient(9, 0, 39, 0, RED, STOPS, Shader.TileMode.CLAMP);
+    private final Shader bag = new LinearGradient(120, 0, 137, 0, PAPER, STOPS, Shader.TileMode.CLAMP);
+
+    private void box(Canvas c) {
+        // Only the cup wall and the mark on the fries carton. The sandwich,
+        // collectible, box art, promotional labels and price remain untouched.
+        panel.reset();
+        panel.moveTo(9.4f,84);
+        panel.quadTo(24,87,38.5f,83.6f);
+        panel.lineTo(34,119.5f);
+        panel.quadTo(24,122,13.2f,119.5f);
+        panel.close();
+        face.setShader(drink);
+        c.drawPath(panel, face);
+        logo.setTint(0xffffbc0d);
+        logo.setBounds(16,95,32,109);
+        logo.draw(c);
+        face.setShader(bag);
+        c.drawRect(119.5f,101,137.5f,113,face);
+        logo.setTint(0xffce1b18);
+        logo.setBounds(125,102,135,111);
+        logo.draw(c);
+        logo.setBounds(-72,-63,72,63);
+    }
+
+    // Paper colors sampled along the clean rows immediately above the print.
+    // Use the coffee-bean ink for the arches, directly on the curved wall.
+    private static final Shader AMBER = new LinearGradient(64,0,96,0,new int[]{
+        0xfff88924,0xfff9912c,0xfff78b28,0xfff2801e,0xffe97112,
+        0xffdf670e,0xffd2600f,0xffcc5f10,0xffce6818},null,Shader.TileMode.CLAMP);
+    private static final Shader ORANGE = new LinearGradient(64,0,96,0,new int[]{
+        0xfff68a37,0xfff79342,0xfff78f3d,0xfff08230,0xffe77323,
+        0xffda681d,0xffce611b,0xffcc601b,0xffcd6823},null,Shader.TileMode.CLAMP);
+
+    private void cup(Canvas c, int shape) {
+        boolean large = shape == CartonPatterns.CUP_LARGE;
+        boolean medium = shape == CartonPatterns.CUP_MEDIUM;
+        boolean shortCup = shape == CartonPatterns.CUP_SHORT;
+        float y = shortCup ? 112.5f : large ? 82.5f : medium ? 91.5f : 100.5f;
+        float left = large ? 64 : 67, right = large ? 94 : 93;
+        face.setShader(medium ? ORANGE : AMBER);
+        if (shortCup) c.drawRoundRect(69, 105, 90, 119, 2, 2, face);
+        else c.drawRoundRect(left,y-10.5f,right,y+10.5f,3,3,face);
+        c.translate(80,y);
+        float width = shortCup ? 15 : large ? 23 : 21;
+        c.scale(width/144f,width/144f);
+        logo.setTint(0xff5f3221);
+        logo.draw(c);
+    }
+
     private void print(Canvas c,int shape){
+        if (shape >= CartonPatterns.CUP_LARGE && shape <= CartonPatterns.CUP_SHORT) {
+            cup(c,shape);
+            return;
+        }
+        if (shape == CartonPatterns.SUPER_BOX) {
+            box(c);
+            return;
+        }
         panel.reset();
         boolean white=true;
         float x,y,w,angle,left,right;
@@ -79,6 +142,12 @@ public final class CartonImage extends ImageView {
         logo.setTint(white?0xffcd1717:0xffffbc0d);
         logo.draw(c);
     }
+    // Sampling a hardware bitmap can stall the render thread. Keep one
+    // bounded background queue and retain only the match, never a bitmap copy.
+    private static final ThreadPoolExecutor worker = new ThreadPoolExecutor(
+        0, 1, 12, TimeUnit.SECONDS, new ArrayBlockingQueue<>(16),
+        r -> new Thread(r, "Menu artwork"), new ThreadPoolExecutor.DiscardOldestPolicy());
+    private static final WeakHashMap<Bitmap, int[]> cache = new WeakHashMap<>();
     private Bitmap last;
     private int generation, match=-1;
     public CartonImage(Context c,AttributeSet a){
@@ -88,7 +157,8 @@ public final class CartonImage extends ImageView {
         logo.setBounds(-72,-63,72,63);
     }
     private static int identify(Bitmap bitmap){
-        if(bitmap.getWidth()!=bitmap.getHeight() || bitmap.getWidth()<100)return -1;
+        if (bitmap.isRecycled() || bitmap.getWidth() != bitmap.getHeight()
+                || bitmap.getWidth() < 100 || bitmap.getWidth() > 2048) return -1;
         Bitmap small=null, readable=null;
         try{
             small=Bitmap.createScaledBitmap(bitmap,160,160,true);
@@ -97,12 +167,38 @@ public final class CartonImage extends ImageView {
             int[] pixels=new int[160*160];
             readable.getPixels(pixels,0,160,0,0,160,160);
             return CartonPatterns.match(pixels);
-        }catch(IllegalArgumentException|IllegalStateException ignored){return -1;}
+        }catch(RuntimeException ignored){return -1;}
         finally{
             if(readable!=null && readable!=small)readable.recycle();
             if(small!=null && small!=bitmap)small.recycle();
         }
     }
+    private void classify(Bitmap image) {
+        int id = image.getGenerationId();
+        generation = id;
+        last = image;
+        int[] known = cache.get(image);
+        if (known != null && known[0] == id) {
+            match = known[1];
+            return;
+        }
+        match = -1;
+        WeakReference<CartonImage> target = new WeakReference<>(this);
+        worker.execute(() -> {
+            int found = identify(image);
+            CartonImage view = target.get();
+            if (view == null) return;
+            view.post(() -> {
+                if (image.isRecycled() || image.getGenerationId() != id) return;
+                cache.put(image, new int[]{id, found});
+                if (view.last == image && view.generation == id && view.isAttachedToWindow()) {
+                    view.match = found;
+                    if (found >= 0) view.invalidate();
+                }
+            });
+        });
+    }
+
     @Override protected void onDraw(Canvas c){
         super.onDraw(c);
         Drawable d=getDrawable();
@@ -110,9 +206,7 @@ public final class CartonImage extends ImageView {
         Bitmap bitmap=((BitmapDrawable)d).getBitmap();
         if(bitmap==null || bitmap.isRecycled())return;
         if(last!=bitmap || generation!=bitmap.getGenerationId()){
-            last=bitmap;
-            generation=bitmap.getGenerationId();
-            match=identify(bitmap);
+            classify(bitmap);
         }
         if(match<0)return;
         int saved=c.save();

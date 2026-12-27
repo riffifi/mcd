@@ -1,134 +1,200 @@
-"""Visual adapters, with no access to account, ordering or payment handlers."""
-import re
-from pathlib import Path
+"""Rewards, offers, map, profile and order surfaces. Keep action bindings intact."""
+import xml.etree.ElementTree as ET
+from shell_theme import attr, set_attrs, typography, shape, INK, MUTED, WHITE, BOLD, REGULAR
 
-icons={
- 'pbo_breakfast':'daypart_breakfast_active','filters_breakfast':'daypart_breakfast_active',
- 'pbo_cafe':'mccafe_color_filled_32','filters_cafe':'mccafe_color_filled_32',
- 'pbo_auto':'collect_drivethru','filters_auto':'drive_thru_default_32',
- 'pbo_table':'collect_tableservice','filters_table':'collect_tableservice',
- 'pick_up_icon_counter':'collect_counter','pick_up_icon_parking':'collect_curbside',
- 'map_route':'directions_default_32','map_menu':'food_default_32','map_offers':'deals_default_32',
-}
-headings={
- 'start_view_offers':('tvTitleOffers',23),
- 'start_view_restaurant':('tvRestTitle',23),
- 'start_view_ordering_products':('tvTitleOrdering',23),
- 'loyalty_card_item_header':('tvTitle',22),
- 'loyalty_item_header':('tvTitle',22),
- 'restaurants_map_restaurant_header':('tvAddress',20),
- 'restaurants_map_list_item':('tvAddress',16),
- 'checkout_fragment':('tvContentPaymentTitle',20),
-}
-bold='@font/shell_bold'
-regular='@font/shell_regular'
-ink='#ff242424'
 
-def apply(res,src,field,shape):
- for target,source in icons.items():
-  path=res/f'drawable/feature_restaurants_{target}.xml'
-  original=path.read_text()
-  asset=(src/f'ic_{source}.xml').read_text()
-  assert '<vector ' in asset and not re.search(r'[@?]\w+/',asset),source
-  for dim in ('height','width'):
-   pattern=f'android:{dim}="[^"]+"'
-   asset=re.sub(pattern,re.search(pattern,original)[0],asset,count=1)
-  path.write_text(asset)
- for layout,(id,size) in headings.items():
-  field(layout,id,fontFamily=bold,textSize=f'{size}sp',textColor=ink)
- for layout,id in [('start_view_offers','tvMoreOffers'),('start_view_ordering_products','tvOrderingViewAll')]:
-  field(layout,id,fontFamily=bold,textColor=ink,minHeight='44dip',gravity='center_vertical')
- shape('gold_card','#ffffce48',16,True)
- shape('soft_card','#fff6f6f6',16,True)
- panel='start_include_section_loyalty_authorized'
- for id in ['cardSpend','cardCollect','cardGet']:
-  field(panel,id,background='@drawable/shell_'+('gold_card' if id=='cardSpend' else 'soft_card'))
- for id in ['tvBonusCount','tvBonusLabel','tvGetTitle','tvCollectTitle']:
-  field(panel,id,fontFamily=bold,textColor=ink)
- field(panel,'tvBonusLoseLabel',fontFamily=regular,textColor='#ff473500')
- for id in ['tvTitle','tvAmount']:
-  field('loyalty_item_transaction',id,fontFamily=bold)
- field('loyalty_item_transaction','tvDescription',fontFamily=regular)
- for id in ['btRoute','btMenu','btOffers']:
-  field('restaurants_map_restaurant_header',id,background='@drawable/shell_'+('gold_card' if id=='btMenu' else 'soft_card'),
-        textColor=ink,fontFamily=bold,drawablePadding='5dip')
- field('restaurants_map_service_icon','tvLabel',fontFamily=regular,textColor=ink)
- for id in ['tvPhone','tvWorkingHours','tvDistance']:
-  field('restaurants_map_restaurant_content',id,fontFamily=bold)
- for layout in ['cart_item_product','cart_item_product_test']:
-  for id in ['tvTitle','tvAmount','tvCount']:
-   field(layout,id,fontFamily=bold)
- field('cart_item_product','layoutProduct',background='@drawable/shell_soft_card')
- for id in ['tvTotalTitle','tvTotalAmount']:
-  field('cart_item_total',id,fontFamily=bold,textSize='20sp')
- for id in ['tvSubTotal','tvSubTotalName','tvDeliveryPrice','tvServiceFeeCount','tvDiscount']:
-  field('cart_item_totals',id,fontFamily=regular)
- for id in ['mopLayoutProceed','deliveryProceedLayout']:
-  field('cart_fragment',id,background='@drawable/shell_action',minHeight='52dip')
- for id in ['tvMopTotalInfo','tvMopTotalPrice','tvDeliveryTotalInfo','tvDeliveryTotalPrice']:
-  field('cart_fragment',id,fontFamily=bold,textColor=ink)
- for id in ['tvTotalCount','tvTotalLabel','tvEmailTitle','tvDispatchTitle']:
-  field('checkout_fragment',id,fontFamily=bold)
- selector=res/'color/shell_proceed.xml'
- selector.write_text('<selector xmlns:android="http://schemas.android.com/apk/res/android"><item android:state_enabled="false" android:color="#ffe5e5e5"/><item android:color="#ffffbc0d"/></selector>')
- field('checkout_fragment','btnProceed',backgroundTint='@color/shell_proceed',fontFamily=bold,textColor=ink,cornerRadius='10dip',minHeight='48dip')
- # Keep the live price image, expiration, offer terms and existing click targets.
- field('advent_banner_day_offer','tvTastyCalendar',fontFamily=bold,textColor=ink,textSize='15sp')
- for part in ['tvTakeDayOfferPart1','tvTakeDayOfferPart2']:
-  field('advent_banner_day_offer',part,fontFamily=bold,textColor=ink)
- field('start_advent_state_ongoing','blockTitle',fontFamily=bold,textColor=ink,textSize='22sp')
- for name in ['feature_advent_calendar_title','feature_advent_ongoing_title','feature_advent_teaser_title','feature_advent_day_offer_title']:
-  p=res/'values/strings.xml'
-  s,n=re.subn(r'(<string name="'+name+'">)[^<]*',r'\1МакКалендарь',p.read_text())
-  assert n==1
-  p.write_text(s)
- header=res/'layout/item_advent_calendar_header.xml'
- header.write_text(header.read_text().replace('<ImageView ','<prototype.CalendarHeader '))
- import shutil
- for suffix,style in [('', 'default'),('_selected','color_filled')]:
-  shutil.copyfile(src/f'ic_favorite_{style}_32.xml',res/f'drawable/shell_star{suffix}.xml')
- header=res/'layout/feature_restaurants_map_restaurant_header.xml'
- s=header.read_text()
- if 'prototype.SavedPlaces' not in s:
-  s=s.replace('</merge>','<prototype.SavedPlaces android:layout_width="wrap_content" android:layout_height="48dip" android:layout_gravity="center_horizontal" android:paddingHorizontal="16dip" android:background="@drawable/shell_touch" /></merge>')
-  header.write_text(s)
- search=res/'layout/fragment_restaurants_map.xml'
- s=search.read_text()
- if 'prototype.SavedPlaces' not in s:
-  s=s.replace('android:orientation="vertical" android:id="@id/searchContainer"','android:orientation="horizontal" android:id="@id/searchContainer"')
-  pattern=r'<androidx.appcompat.widget.SearchView android:id="@id/searchView" [^>]*/>'
-  s,n=re.subn(pattern,lambda m:m[0].replace('android:layout_width="fill_parent"','android:layout_width="0dip" android:layout_weight="1"')+'<prototype.SavedPlaces android:tag="saved_list" android:layout_marginStart="6dip" android:layout_width="48dip" android:layout_height="48dip" android:background="@drawable/new_design_background_white" />',s)
-  assert n==1 and 'horizontal" android:id="@id/searchContainer"' in s
-  search.write_text(s)
+def rewards(ui):
+    for layout in ('card_item_header', 'item_header'):
+        ui.text('feature_loyalty_' + layout, 'tvTitle', 'section')
+    panel = 'feature_start_include_section_loyalty_authorized'
+    for name in ['cardSpend', 'cardCollect', 'cardGet', 'cardLoyaltyInfo']:
+        ui.field(panel, name, background='@drawable/shell_' +
+                 ('gold_card' if name == 'cardSpend' else 'soft_card'))
+    for name in ['tvBonusCount', 'tvBonusLabel', 'tvGetTitle', 'tvCollectTitle']:
+        ui.field(panel, name, fontFamily=BOLD, textStyle='normal', textColor=INK)
+    ui.text(panel, 'tvBonusLoseLabel', 'caption')
+    for name in ['ivQr', 'ivLabel']:
+        ui.field(panel, name, layout_width='36dip', layout_height='36dip',
+                 tint=INK, scaleType='fitCenter')
+    ui.field(panel, 'ivLoyaltyLogo', layout_height='32dip', layout_width='0dip',
+             layout_marginTop='18dip', layout_marginBottom='10dip',
+             layout_marginStart='10dip', layout_marginEnd='10dip',
+             layout_constraintEnd_toEndOf='parent', scaleType='fitCenter',
+             contentDescription='Макдоналдс Бонус')
+    ui.field(panel, 'ivLoyaltyInfo', layout_constraintStart_toEndOf=None,
+             layout_constraintTop_toTopOf='parent', layout_constraintEnd_toEndOf='parent',
+             srcCompat='@drawable/shell_info', tint=MUTED, padding='5dip',
+             layout_width='30dip', layout_height='30dip', layout_marginStart=None)
+    ui.field('feature_start_include_section_loyalty_unauthorized', 'ivLoyaltyLogo',
+             layout_width='156dip', scaleType='fitCenter')
+    for name in ['tvTitle', 'tvAmount']:
+        ui.field('feature_loyalty_item_transaction', name, fontFamily=BOLD)
+    ui.field('feature_loyalty_item_transaction', 'tvDescription', fontFamily=REGULAR)
+    for layout, name, role in [('section_header', 'tvTitle', 'section'), ('item_offer', 'tvTitle', 'heading'),
+                               ('detail_header', 'tvHeader', 'section')]:
+        item = layout if layout.startswith('item_') else 'item_' + layout
+        ui.text('feature_offers_' + item, name, role)
+    for name in ['tvSubtitle', 'tvDate']:
+        ui.field('feature_offers_item_offer', name, fontFamily=REGULAR, textColor=MUTED)
+    section = 'feature_offers_item_section_header'
+    ui.field(section, 'containerOther', background='@drawable/shell_soft_card')
+    ui.text(section, 'tvTitle', 'heading')
+    ui.text(section, 'tvSubtitle', 'detail', MUTED)
+    ui.text(section, 'btnOther', 'label', minHeight='44dip', cornerRadius='8dip', text='Сменить')
+    ui.text('feature_offers_item_offer', 'tvDate', 'caption', MUTED)
+    ui.field('feature_offers_item_offer', 'mccvOfferViewContent',
+             background='@drawable/shell_soft_card', cardCornerRadius='12dip', showShadow='false')
 
- # Match global customization rows without altering the original checked state or choice logic.
- for layout in ['product_item_group_header','product_item_can_adds_header']:
-  field(layout,'tvHeader',fontFamily=bold,textSize='19sp',textColor=ink)
- for layout in ['product_item_composition','product_item_addition']:
-  field(layout,'tvTitle',fontFamily=bold,textSize='16sp',textColor=ink)
-  field(layout,'ivProduct',layout_width='64dip',layout_height='64dip')
-  field(layout,'mcCardView',background='#fff7f7f7')
- for id in ['tvSelectedProductTitle','tvSelectProduct']:
-  field('product_item_choice_card',id,fontFamily=bold,textSize='16sp')
- field('product_item_choice_card','ivProductInfo',layout_height='44dip',layout_width='44dip',padding='8dip')
- for layout in ['product_item_choice_card','product_item_addition']:
-  field(layout,'tvAdditionalPrice',fontFamily=regular,textColor='#ff565656')
- field('product_item_size_button','tvName',fontFamily=bold,textColor=ink)
- field('product_item_size_button','tvPrice',fontFamily=regular,textColor='#ff565656')
- for name,before,after in [
-  ('feature_ordering_product_size_bg_selected','@color/white','#fffff3cf'),
-  ('feature_ordering_product_size_bg_selected','@color/text_tertiary','#ffffbc0d'),
-  ('feature_ordering_check_box_checked_frame','@color/bg_accent','#ffffbc0d'),
-  ('feature_ordering_check_mark','?primaryOnColor',ink)]:
-  p=res/f'drawable/{name}.xml'
-  p.write_text(p.read_text().replace(before,after))
- for role,enabled,disabled in [('add','#ffffbc0d','#ffe8e8e8'),('remove','#ffffffff','#ffe8e8e8'),('ink',ink,'#ff878787')]:
-  (res/f'color/shell_{role}.xml').write_text(f'<selector xmlns:android="http://schemas.android.com/apk/res/android"><item android:state_enabled="false" android:color="{disabled}"/><item android:color="{enabled}"/></selector>')
- for layout in ['cart_item_product','cart_item_product_test']:
-  for id,role in [('btnAdd','add'),('btnRemove','remove')]:
-   field(layout,id,cornerRadius='24dip',minWidth='44dip',minHeight='44dip',iconTint='@color/shell_ink',backgroundTint='@color/shell_'+role)
-  for id in ['tvAddons','tvSubtitle']:
-   field(layout,id,fontFamily=regular)
- field('cart_item_place','tvAddress',fontFamily=bold,textSize='17sp')
- field('cart_item_place','tvTitleAddress',fontFamily=regular)
- field('cart_item_suggestions','tvSuggestionsTitle',fontFamily=bold,textSize='20sp')
+
+def restaurants(ui):
+    search = 'fragment_restaurants_map'
+    strip = ui.field(search, 'searchContainer', orientation='horizontal', gravity='center_vertical')
+    ui.field(search, 'searchView', layout_width='0dip', layout_height='48dip', layout_weight='1',
+             app_queryHint='Найти ресторан', app_searchIcon='@drawable/shell_search',
+             app_closeIcon='@drawable/shell_clear', elevation='2dip',
+             background='@drawable/shell_paper')
+    action = ET.SubElement(strip, 'prototype.SavedPlaces')
+    set_attrs(action, tag='saved_list', layout_marginStart='8dip', layout_width='48dip',
+              layout_height='48dip', elevation='2dip', background='@drawable/shell_paper')
+    header = 'feature_restaurants_map_restaurant_header'
+    ui.text(header, 'tvAddress', 'section')
+    for name in ['btRoute', 'btMenu', 'btOffers']:
+        bg = '@drawable/shell_action' if name == 'btMenu' else '@drawable/shell_soft_card'
+        ui.text(header, name, 'label', background=bg, drawablePadding='4dip', minHeight='48dip')
+    fave = ET.SubElement(ui.root(header), 'prototype.SavedPlaces')
+    set_attrs(fave, layout_height='48dip', layout_width='wrap_content', paddingHorizontal='16dip',
+              layout_gravity='center_horizontal', background='@drawable/shell_touch')
+    row = 'feature_restaurants_map_list_item'
+    ui.text(row, 'tvAddress', 'heading')
+    for name in ['tvStateOpenClose', 'tvStateDistance', 'tvCity']:
+        ui.field(row, name, fontFamily=REGULAR, textColor=MUTED)
+    service = 'feature_restaurants_map_service_icon'
+    ui.text(service, 'tvLabel', 'caption', gravity='center')
+    ui.field(service, 'ivIcon', layout_width='32dip', layout_height='32dip', scaleType='fitCenter')
+    for name in ('llPickUpTypes', 'llServices'):
+        block = ui.field('feature_restaurants_map_restaurant_content', name,
+                         background='@drawable/shell_group')
+        set_attrs(block[0], **typography('heading'))
+    for name in ['tvPhone', 'tvWorkingHours', 'tvDistance']:
+        ui.field('feature_restaurants_map_restaurant_content', name, fontFamily=BOLD)
+
+
+def referral(ui):
+    # Keep the native image loaders and click targets. The zero-sized helper
+    # installs a foreground only for the recognized referral creative.
+    for layout, target in [('feature_start_referral_view', 'iv_image'),
+                           ('feature_profile_more_fragment', 'referralBannerImage')]:
+        image = ui.find(layout, target)
+        parent = next(node for node in ui.root(layout).iter() if image in node)
+        helper = ET.Element('prototype.ReferralArt')
+        set_attrs(helper, tag=target, layout_width='0dip', layout_height='0dip',
+                  importantForAccessibility='no', layout_constraintStart_toStartOf='parent',
+                  layout_constraintTop_toTopOf='parent')
+        parent.insert(list(parent).index(image) + 1, helper)
+    ui.text('feature_start_referral_view', 'tv_title', 'section')
+    ui.text('feature_start_referral_view', 'tv_about', 'label')
+    ui.field('feature_profile_more_fragment', 'btnOnboarding', src='@drawable/shell_info',
+             layout_width='36dip', layout_height='36dip', padding='6dip', tint=INK,
+             layout_marginTop='8dip', layout_marginEnd='8dip', background='@drawable/shell_info_bg')
+    shape(ui.res, 'shell_info_bg', WHITE, 18, True)
+    shape(ui.res, 'shell_group', '@color/shell_canvas', 14)
+
+
+def profile(ui):
+    layout = 'feature_profile_more_fragment'
+    ui.field(layout, 'submenuContainer', layout_height='116dip', layout_marginTop='12dip')
+    for action, icon in [('EnterPromoCode', 'gift'), ('FavouriteProduct', 'saved'), ('MyOrders', 'recent')]:
+        tile = ui.field(layout, 'btn' + action, background='@drawable/shell_soft_card',
+                        padding='8dip', backgroundTint=None, foreground=None)
+        ui.field(layout, 'ic' + action, src='@drawable/shell_profile_' + icon,
+                 layout_width='30dip', layout_height='30dip', layout_marginTop='8dip',
+                 layout_constraintEnd_toEndOf='parent', layout_constraintStart_toStartOf='parent',
+                 importantForAccessibility='no')
+        for label in tile:
+            if label.tag.endswith('TextView'):
+                set_attrs(label, **typography('label'), gravity='center',
+                          layout_marginStart='0dip', layout_marginEnd='0dip', layout_marginBottom='0dip',
+                          app_autoSizeMinTextSize='12sp', app_autoSizeMaxTextSize='14sp',
+                          app_autoSizeStepGranularity='1sp', app_autoSizeTextType='uniform')
+    for name in ['btnMyProfile', 'btnVacancies', 'clMonopoly', 'clPush']:
+        ui.field(layout, name, background='@drawable/shell_soft_card',
+                 layout_marginTop='12dip', paddingHorizontal='16dip')
+    ui.field(layout, 'icIconVacancies', src='@drawable/shell_work')
+    for name in ['icIconVacancies', 'icIconProfile', 'ivMonopoly', 'ivPush']:
+        ui.field(layout, name, layout_width='28dip', layout_height='28dip', tint=INK)
+    for name, icon in [('btnCall', 'call'), ('btnSupport', 'chat')]:
+        action = ui.field(layout, name, background='@drawable/shell_soft_card',
+                          backgroundTint=None, foreground=None, layout_height='52dip')
+        set_attrs(action[0], **typography('label'), drawableStart='@drawable/shell_' + icon,
+                  drawablePadding='6dip')
+    for name in ('btnMyProfile', 'btnVacancies'):
+        for node in ui.find(layout, name):
+            if node.tag == 'ImageView' and not node.get(attr('id')):
+                set_attrs(node, src='@drawable/shell_chevron', tint=MUTED,
+                          layout_height='24dip', layout_width='24dip')
+    tier = 'loyalty_level_view'
+    ui.field(tier, background='@drawable/shell_tint', android_backgroundTint=None, foreground=None)
+    ui.text(tier, 'labelBonus', 'label', text='Бонусы')
+    ui.text(tier, 'bonusCount', 'title', textSize='30sp')
+    ui.text(tier, 'tvLevel', 'detail', drawableEndCompat='@drawable/shell_chevron')
+    ui.field(tier, 'loyaltyLevel', padding='8dip', scaleType='fitCenter')
+    for name in ['ivMonopolyArrow', 'ivPushArrow']:
+        ui.field(layout, name, srcCompat='@drawable/shell_chevron')
+    ui.text(layout, 'tvPushTitle', 'button')
+    ui.text(layout, 'tvPushDescription', 'detail', MUTED)
+    for target in ('fragment_phone_change', 'fragment_email_change'):
+        ui.field(target, 'tvConfirmed', textColor=INK)
+    ui.field('feature_loyalty_fragment_transactions', 'tvLevelLabel', textColor=INK,
+             android_backgroundTint='@color/shell_gold', fontFamily=BOLD)
+    ui.field('feature_referral_onboarding_fragment', 'btnNextAlternate',
+             android_backgroundTint='@color/shell_gold', tint=INK, src='@drawable/shell_chevron',
+             layout_width='44dip', layout_height='44dip', padding='10dip')
+    # Always retain the application's legal link and real version label.
+    label = ui.find(layout, 'appVersionView')
+    content = next(node for node in ui.root(layout).iter() if label in node)
+    notice = ET.SubElement(content, 'TextView')
+    set_attrs(notice, **typography('caption', MUTED),
+              text='Global RU · Неофициальная сборка\\nНе связана с McDonald’s',
+              layout_width='0dip', layout_height='wrap_content', gravity='center',
+              layout_constraintTop_toBottomOf='@id/appVersionView',
+              layout_constraintStart_toStartOf='parent', layout_constraintEnd_toEndOf='parent',
+              layout_constraintBottom_toBottomOf='parent', paddingBottom='20dip', paddingTop='8dip')
+    for name in ('appVersionView', 'legal_info_view'):
+        ui.field(layout, name, layout_constraintBottom_toBottomOf=None, layout_constraintVertical_bias=None)
+
+
+def checkout(ui):
+    for layout in ['feature_cart_item_product', 'feature_cart_item_product_test']:
+        for name in ['tvTitle', 'tvAmount', 'tvCount']:
+            ui.field(layout, name, fontFamily=BOLD)
+        for name in ['tvAddons', 'tvSubtitle']:
+            ui.field(layout, name, fontFamily=REGULAR)
+        for name, role in [('btnAdd', 'add'), ('btnRemove', 'remove')]:
+            ui.field(layout, name, cornerRadius='24dip', minWidth='44dip', minHeight='44dip',
+                     iconTint='@color/shell_ink', backgroundTint='@color/shell_' + role)
+    ui.field('feature_cart_item_product', 'layoutProduct', background='@drawable/shell_soft_card')
+    ui.text('feature_cart_item_place', 'tvAddress', 'heading')
+    ui.text('feature_cart_item_place', 'tvTitleAddress', 'detail', MUTED)
+    ui.text('feature_cart_item_suggestions', 'tvSuggestionsTitle', 'section')
+    for name in ['tvTotalTitle', 'tvTotalAmount']:
+        ui.text('feature_cart_item_total', name, 'section')
+    for name in ['tvSubTotal', 'tvSubTotalName', 'tvDeliveryPrice', 'tvServiceFeeCount', 'tvDiscount']:
+        ui.field('feature_cart_item_totals', name, fontFamily=REGULAR)
+    for name in ['mopLayoutProceed', 'deliveryProceedLayout']:
+        ui.field('feature_cart_fragment', name, background='@drawable/shell_action', minHeight='52dip')
+    for name in ['tvMopTotalInfo', 'tvMopTotalPrice', 'tvDeliveryTotalInfo', 'tvDeliveryTotalPrice']:
+        ui.field('feature_cart_fragment', name, fontFamily=BOLD, textColor=INK)
+    order = 'feature_ordering_checkout_fragment'
+    ui.text(order, 'tvContentPaymentTitle', 'section')
+    for name in ['tvTotalCount', 'tvTotalLabel', 'tvEmailTitle', 'tvDispatchTitle']:
+        ui.field(order, name, fontFamily=BOLD)
+    ui.text(order, 'btnProceed', 'button', '@color/shell_ink', backgroundTint='@color/shell_add',
+            cornerRadius='8dip', minHeight='52dip')
+
+
+def apply(ui):
+    rewards(ui)
+    restaurants(ui)
+    profile(ui)
+    referral(ui)
+    checkout(ui)

@@ -33,17 +33,21 @@ def outline(progress,right):
  segs=a+[[end,end,start,start]]+[c[::-1] for c in reversed(b)]+[[b[0][0]]*2+[a[0][0]]*2]
  return {'c':True,'v':[s[0] for s in segs],'i':[sub(s[2],s[3]) for s in segs[-1:]+segs[:-1]],'o':[sub(s[1],s[0]) for s in segs]}
 def fixed(v):return {'a':0,'k':v}
-p=Path('work/assets/start_animation.json')
-anim=json.loads(p.read_text())
-anim['layers']=[]
-anim['op']=67
-# Ease into the first arch, slow briefly at the turn, then settle on the right.
-for side in (0,1):
- for j in range(27):
-  t=26*side+j
-  k=j/26
-  u=k*k*(3-2*k)*.72+k*.28
-  anim['layers'].append({'ty':4,'ind':len(anim['layers'])+1,'nm':['Left arch','Right arch'][side],'ip':t,'op':67 if j==26 else t+1,'st':0,'sr':1,
-   'ks':{'p':fixed([640,640,0]),'a':fixed([70,61.25,0]),'r':fixed(0),'s':fixed([340,340,100]),'o':fixed(100)},
-   'shapes':[{'ty':'sh','nm':'Outline','ks':fixed(outline(u,side))},{'ty':'fl','c':fixed([1,188/255,13/255,1]),'o':fixed(100),'r':1}]})
-p.write_text(json.dumps(anim,separators=(',',':')))
+def build(source, output):
+ anim=json.loads(source.read_text())
+ anim['layers']=[]
+ anim['op']=67
+ # Ease into the first arch, slow briefly at the turn, then settle on the right.
+ for side in (0,1):
+  for j in range(27):
+   t=26*side+j
+   k=j/26
+   u=k*k*(3-2*k)*.72+k*.28
+   anim['layers'].append({'ty':4,'ind':len(anim['layers'])+1,'nm':['Left arch','Right arch'][side],'ip':t,'op':67 if j==26 else t+1,'st':0,'sr':1,
+    'ks':{'p':fixed([640,640,0]),'a':fixed([70,61.25,0]),'r':fixed(0),'s':fixed([340,340,100]),'o':fixed(100)},
+    'shapes':[{'ty':'sh','nm':'Outline','ks':fixed(outline(u,side))},{'ty':'fl','c':fixed([1,188/255,13/255,1]),'o':fixed(100),'r':1}]})
+ output.write_text(json.dumps(anim,separators=(',',':')))
+
+if __name__=='__main__':
+ p=Path('work/assets/start_animation.json')
+ build(p,p)

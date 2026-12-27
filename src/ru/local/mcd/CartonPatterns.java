@@ -117,7 +117,104 @@ public final class CartonPatterns {
             0xea3e22,0xd7311d,0xd62d19,0xccdf85,0xfbe6c1,0xf8c388,0xecb77d,
             0xab1911,0xbb0c0b,0xc4120d,0xc40c0b,0xf9e1b8,0xfeecd1,0xfdeecb},
     };
+    // Known promo carton. Check packaging and its surrounding photograph
+    // before touching the two print areas. No product title or price is used.
+    static final int SUPER_BOX = 100;
+    static final int[] BOX = {
+        20,8,0x001a10, 131,9,0x375643, 140,16,0x31453a, 81,38,0x1b0604,
+        127,60,0x024a2c, 115,69,0x0c4f32, 23,105,0xf5f5f5, 12,95,0xc85228,
+        34,95,0xd15123, 130,110,0xdc7233, 132,105,0xd9561e, 121,109,0xeceae9,
+        136,106,0xbfb4b3, 11,88,0xc54f28, 120,73,0x024d2e, 98,144,0xf6bf6b
+    };
+    private static boolean isBox(int[] pixels) {
+        int total = 0, errors = 0;
+        for (int i = 0; i < BOX.length; i += 3) {
+            int a = pixels[160 * BOX[i+1] + BOX[i]], b = BOX[i+2];
+            int delta = Math.abs((a >> 16 & 255) - (b >> 16)) +
+                        Math.abs((a >> 8 & 255) - (b >> 8 & 255)) +
+                        Math.abs((a & 255) - (b & 255));
+            total += delta;
+            if (delta > 100 && ++errors > 2) return false;
+        }
+        return total < 740;
+    }
+
+    static final int CUP_LARGE = 101, CUP_MEDIUM = 102, CUP_SMALL = 103, CUP_SHORT = 104;
+    // 32 x 21 masks of the dark ink on the three orange coffee cups.
+    // One bit per pixel from x=64. Also check the bean print below the mark.
+    private static final int[] LARGE_INK = {
+        0,0x400,0xc0600,0x1e0e00,0x1e1e00,0x3e1e00,0x7e3e00,0x7e7e00,
+        0xfc7c00,0x1f8f800,0x1f9f800,0x3f1f0f8,0x7f3f1f8,0x7e7e3fc,
+        0xfc7c7fc,0xfcfc7fc,0xf8f87f8,0xf0f87f0,0x70703e0,0x2060000,0
+    };
+    private static final int[] MEDIUM_INK = {
+        0,0,0,0x81000,0x1c3800,0x3c7800,0x7c7800,0x7cf000,0xf9f000,
+        0x1f1e000,0x1f3c100,0x3e7cfc0,0x7cf9fc0,0x7cf9fc0,0x79f1fc0,
+        0x71e1fc0,0x70e0f80,0x20c0000,0,0,0
+    };
+    private static final int[] SMALL_INK = {
+        0,0,0,0x40800,0xe1c00,0xe3c00,0x1e3c00,0x3e7800,0x7cf800,
+        0x7cf000,0xf9e100,0x1f3e7e0,0x1f3cfe0,0x3e7cfe0,0x3c78fe0,
+        0x3870fc0,0x1870780,0x20000,0,0,0
+    };
+    // The tea photograph offsets the small print by a fraction of a pixel.
+    private static final int[] TEA_INK = {
+        0,0,0,0,0x60c00,0xf1c00,0x1f3c00,0x1e3c00,0x3e7800,0x7cf800,
+        0x7cf000,0xf9e3e0,0x1f3e7e0,0x1e3c7e0,0x1e78fe0,0x1c787c0,
+        0x1830780,0x20000,0,0,0
+    };
+    // Short cup has a lower print and smaller beans than the catalog sizes.
+    private static final int[] SHORT_INK = {
+        0,0,0x61800,0x63800,0xe7800,0x1e7000,0x3ce000,0x3de000,
+        0x79cf80,0x739f80,0xf79f80,0x670f00,0x430400,0,0
+    };
+    private static boolean near(int pixel, int rgb) {
+        return (pixel >>> 24) == 255 &&
+                Math.abs((pixel >> 16 & 255) - (rgb >> 16)) +
+                Math.abs((pixel >> 8 & 255) - (rgb >> 8 & 255)) +
+                Math.abs((pixel & 255) - (rgb & 255)) < 48;
+    }
+    private static boolean cup(int[] pixels, int y, int[] ink) {
+        if (!near(pixels[(y-10)*160+68], 0xf99437) ||
+                !near(pixels[(y-10)*160+92], 0xcd6016) ||
+                !near(pixels[(y+4)*160+72], 0x774d3d) ||
+                !near(pixels[118*160+59], y == 82 ? 0x886559 : y == 91 ? 0xef904a : 0xe39860) ||
+                !near(pixels[124*160+97], y == 91 ? 0xc97332 : 0x694438)) return false;
+        return inkMatches(pixels, y, ink, 34);
+    }
+    private static boolean shortCup(int[] pixels) {
+        if (!near(pixels[104*160+68], 0xf7902a) || !near(pixels[104*160+92], 0xc7691c)
+                || !near(pixels[126*160+84], 0x582f1f) || !near(pixels[126*160+68], 0x7c5341)
+                || !near(pixels[138*160+88], 0x60382a) || !near(pixels[100*160+80], 0xe67113))
+            return false;
+        return inkMatches(pixels, 112, SHORT_INK, 27);
+    }
+    private static boolean inkMatches(int[] pixels, int y, int[] ink, int tolerance) {
+        int errors = 0;
+        for (int row=0; row<ink.length; row++) {
+            int offset = (y-ink.length/2+row)*160+64;
+            int bits = 0;
+            for (int x=0; x<32; x++) {
+                int pixel = pixels[offset+x];
+                int r = pixel >> 16 & 255, g = pixel >> 8 & 255, b = pixel & 255;
+                if ((pixel >>> 24) != 255 || r < 60 || r < g+16 || g < b || b > 85) return false;
+                if (r < 155) bits |= 1 << x;
+            }
+            errors += Integer.bitCount(bits ^ ink[row]);
+            if (errors > tolerance) return false;
+        }
+        return true;
+    }
+
     public static int match(int[] pixels){
+        if (pixels.length != 160*160) return -1;
+        if (isBox(pixels)) return SUPER_BOX;
+        if (shortCup(pixels)) return CUP_SHORT;
+        if (near(pixels[117*160+80], 0x603424)) {
+            if (cup(pixels,82,LARGE_INK)) return CUP_LARGE;
+            if (cup(pixels,91,MEDIUM_INK)) return CUP_MEDIUM;
+            if (cup(pixels,100,SMALL_INK) || cup(pixels,100,TEA_INK)) return CUP_SMALL;
+        }
         int best=-1, threshold=49*67;
         for(int i=0;i<SAMPLES.length;i++){
             int[] p=SAMPLES[i];

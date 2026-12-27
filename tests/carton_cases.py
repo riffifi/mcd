@@ -1,9 +1,9 @@
-import sys,hashlib,json,urllib.request
+import sys,hashlib,json,urllib.request,os
 from pathlib import Path
 from PIL import Image
 samples=json.loads(Path('tests/cartons.json').read_text())
 for i,(url,digest) in enumerate(samples):
- p=Path('inspection/fries')/f'{i}.png'
+ p=Path(os.environ.get('CARTON_IMAGES','inspection/fries'))/f'{i}.png'
  if not p.exists():
   assert url.startswith('https://ma-prod.cdn.vkusnoitochka.ru/product/')
   with urllib.request.urlopen(url,timeout=15) as response:
